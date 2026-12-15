@@ -1,0 +1,11 @@
+# depslib dependency file v1.0
+1795422204 source:e:\kuliah\kuliah s1 informatika\semseter 3\tp\c++ coding\e-commerce marketplace management system\code.cpp
+	"header.h"
+
+1795699195 e:\kuliah\kuliah s1 informatika\semseter 3\tp\c++ coding\e-commerce marketplace management system\header.h
+	<iostream>
+	<string>
+
+1795699244 source:e:\kuliah\kuliah s1 informatika\semseter 3\tp\c++ coding\e-commerce marketplace management system\main.cpp
+	"header.h"
+
