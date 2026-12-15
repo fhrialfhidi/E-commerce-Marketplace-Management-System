@@ -4,6 +4,13 @@ Sistem manajemen data *marketplace* berbasis terminal (CLI) yang dibangun menggu
 
 ---
 
+#Anggota Kelompok
+1.Fahri Al Fahidi Husni
+2.Arbani Ihsan
+3.Aishara Alula Myiesha Jenna
+
+
+
 ## Fitur Utama
 
 1. **Manajemen Seller (Parent)**
