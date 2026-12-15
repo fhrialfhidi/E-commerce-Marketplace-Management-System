@@ -1,30 +1,30 @@
 #include "header.h"
 
 void createListSeller(ListSeller &L) {
-    L.first = NULL;
+    L.first = nullptr;
 }
 
 adrSeller alokasiSeller(infotypeSeller x) {
     adrSeller P = new elmSeller;
     P->info = x;
-    P->next = NULL;
-    P->firstProduk = NULL;
+    P->next = nullptr;
+    P->firstProduk = nullptr;
     return P;
 }
 
 adrProduk alokasiProduk(infotypeProduk x) {
     adrProduk P = new elmProduk;
     P->info = x;
-    P->next = NULL;
+    P->next = nullptr;
     return P;
 }
 
 void insertLastSeller(ListSeller &L, adrSeller P) {
-    if (L.first == NULL) {
+    if (L.first == nullptr) {
         L.first = P;
     } else {
         adrSeller Q = L.first;
-        while (Q->next != NULL) {
+        while (Q->next != nullptr) {
             Q = Q->next;
         }
         Q->next = P;
@@ -33,8 +33,8 @@ void insertLastSeller(ListSeller &L, adrSeller P) {
 
 adrSeller findSeller(ListSeller L, string idSeller) {
     adrSeller P = L.first;
-    adrSeller hasil = NULL;
-    while (P != NULL && hasil == NULL) {
+    adrSeller hasil = nullptr;
+    while (P != nullptr && hasil == nullptr) {
         if (P->info.idSeller == idSeller) {
             hasil = P;
         } else {
@@ -44,98 +44,156 @@ adrSeller findSeller(ListSeller L, string idSeller) {
     return hasil;
 }
 
-void showAllSeller(ListSeller L) {
-    if (L.first == NULL) {
-        cout << "Belum ada data seller yang tersimpan." << endl;
+adrSeller findSellerByNama(ListSeller L, string nama) {
+    adrSeller P = L.first;
+    adrSeller hasil = nullptr;
+    while (P != nullptr && hasil == nullptr) {
+        if (P->info.namaSeller == nama || P->info.namaToko == nama) {
+            hasil = P;
+        } else {
+            P = P->next;
+        }
+    }
+    return hasil;
+}
+
+void showAllIDSeller(ListSeller L) {
+    cout << "\n--- Daftar ID Seller yang Sudah Terdaftar ---" << endl;
+    if (L.first == nullptr) {
+        cout << "(Belum ada seller terdaftar)" << endl;
     } else {
         adrSeller P = L.first;
-        int nomor = 1;
-        while (P != NULL) {
-            cout << "========================================" << endl;
-            cout << "Seller #" << nomor << endl;
-            cout << "ID Seller   : " << P->info.idSeller << endl;
-            cout << "Nama Seller : " << P->info.namaSeller << endl;
-            cout << "Nama Toko   : " << P->info.namaToko << endl;
-            cout << "Kategori    : " << P->info.kategori << endl;
-            cout << "No. Telepon : " << P->info.noTelp << endl;
-            cout << "Alamat      : " << P->info.alamat << endl;
+        int hitung = 0;
+        while (P != nullptr) {
+            cout << P->info.idSeller << " (" << P->info.namaToko << ")  |  ";
+            hitung++;
+            if (hitung % 3 == 0) cout << endl;
             P = P->next;
-            nomor++;
         }
-        cout << "========================================" << endl;
+        if (hitung % 3 != 0) cout << endl;
+    }
+    cout << "---------------------------------------------" << endl;
+}
+
+void showKategoriSellerUnik(ListSeller L) {
+    cout << "\n--- Daftar Kategori Seller yang Tersedia ---" << endl;
+    if (L.first == nullptr) {
+        cout << "(Belum ada data seller)" << endl;
+        return;
+    }
+    string daftarKat[100];
+    int jumlahKat = 0;
+    adrSeller P = L.first;
+
+    while (P != nullptr) {
+        bool sudahAda = false;
+        for (int i = 0; i < jumlahKat; i++) {
+            if (daftarKat[i] == P->info.kategori) {
+                sudahAda = true;
+            }
+        }
+        if (!sudahAda && jumlahKat < 100) {
+            daftarKat[jumlahKat] = P->info.kategori;
+            jumlahKat++;
+        }
+        P = P->next;
+    }
+
+    for (int i = 0; i < jumlahKat; i++) {
+        cout << "- " << daftarKat[i] << endl;
+    }
+    cout << "--------------------------------------------" << endl;
+}
+
+void showAllSeller(ListSeller L) {
+    if (L.first == nullptr) {
+        cout << "Belum ada data seller yang tersimpan." << endl;
+    } else {
+        cout << "====================================================================================================" << endl;
+        cout << "ID | Nama Seller | Nama Toko | Kategori | No. Telepon | Alamat" << endl;
+        cout << "====================================================================================================" << endl;
+        adrSeller P = L.first;
+        while (P != nullptr) {
+            cout << P->info.idSeller << " | "
+                 << P->info.namaSeller << " | "
+                 << P->info.namaToko << " | "
+                 << P->info.kategori << " | "
+                 << P->info.noTelp << " | "
+                 << P->info.alamat << endl;
+            P = P->next;
+        }
+        cout << "====================================================================================================" << endl;
     }
 }
 
 void showSellerByKategori(ListSeller L, string kategori) {
     adrSeller P = L.first;
-    int nomor = 1;
     bool ditemukan = false;
 
-    while (P != NULL) {
+    cout << "====================================================================================================" << endl;
+    cout << "ID | Nama Seller | Nama Toko | Kategori | No. Telepon | Alamat" << endl;
+    cout << "====================================================================================================" << endl;
+    while (P != nullptr) {
         if (P->info.kategori == kategori) {
-            cout << "========================================" << endl;
-            cout << "Seller #" << nomor << endl;
-            cout << "ID Seller   : " << P->info.idSeller << endl;
-            cout << "Nama Seller : " << P->info.namaSeller << endl;
-            cout << "Nama Toko   : " << P->info.namaToko << endl;
-            cout << "Kategori    : " << P->info.kategori << endl;
-            cout << "No. Telepon : " << P->info.noTelp << endl;
-            cout << "Alamat      : " << P->info.alamat << endl;
-            nomor++;
+            cout << P->info.idSeller << " | "
+                 << P->info.namaSeller << " | "
+                 << P->info.namaToko << " | "
+                 << P->info.kategori << " | "
+                 << P->info.noTelp << " | "
+                 << P->info.alamat << endl;
             ditemukan = true;
         }
         P = P->next;
     }
+    cout << "====================================================================================================" << endl;
     if (!ditemukan) {
         cout << "[Info] Tidak ada seller dengan kategori '" << kategori << "'." << endl;
-    } else {
-        cout << "========================================" << endl;
     }
 }
 
 void deleteAllProduk(adrSeller S) {
     adrProduk temp;
-    while (S->firstProduk != NULL) {
+    while (S->firstProduk != nullptr) {
         deleteFirstProduk(S, temp);
         delete temp;
     }
 }
 
 void deleteFirstSeller(ListSeller &L, adrSeller &P) {
-    if (L.first != NULL) {
+    if (L.first != nullptr) {
         P = L.first;
         deleteAllProduk(P);
         L.first = P->next;
-        P->next = NULL;
+        P->next = nullptr;
     } else {
-        P = NULL;
+        P = nullptr;
     }
 }
 
 void deleteLastSeller(ListSeller &L, adrSeller &P) {
-    if (L.first != NULL) {
-        if (L.first->next == NULL) {
+    if (L.first != nullptr) {
+        if (L.first->next == nullptr) {
             P = L.first;
             deleteAllProduk(P);
-            L.first = NULL;
+            L.first = nullptr;
         } else {
             adrSeller Q = L.first;
-            while (Q->next->next != NULL) {
+            while (Q->next->next != nullptr) {
                 Q = Q->next;
             }
             P = Q->next;
             deleteAllProduk(P);
-            Q->next = NULL;
+            Q->next = nullptr;
         }
     } else {
-        P = NULL;
+        P = nullptr;
     }
 }
 
 void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil) {
     berhasil = false;
-    if (L.first != NULL) {
-        adrSeller hapus = NULL;
+    if (L.first != nullptr) {
+        adrSeller hapus = nullptr;
         if (L.first->info.idSeller == idSeller) {
             deleteFirstSeller(L, hapus);
             delete hapus;
@@ -143,11 +201,11 @@ void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil) {
         } else {
             adrSeller prev = L.first;
             adrSeller curr = L.first->next;
-            while (curr != NULL && !berhasil) {
+            while (curr != nullptr && !berhasil) {
                 if (curr->info.idSeller == idSeller) {
                     deleteAllProduk(curr);
                     prev->next = curr->next;
-                    curr->next = NULL;
+                    curr->next = nullptr;
                     delete curr;
                     berhasil = true;
                 } else {
@@ -160,7 +218,7 @@ void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil) {
 }
 
 void insertFirstProduk(adrSeller S, adrProduk P) {
-    if (S != NULL) {
+    if (S != nullptr) {
         P->next = S->firstProduk;
         S->firstProduk = P;
     }
@@ -168,12 +226,12 @@ void insertFirstProduk(adrSeller S, adrProduk P) {
 
 adrProduk findProduk(ListSeller L, string idProduk, adrSeller &pemilik) {
     adrSeller S = L.first;
-    adrProduk hasil = NULL;
-    pemilik = NULL;
+    adrProduk hasil = nullptr;
+    pemilik = nullptr;
 
-    while (S != NULL && hasil == NULL) {
+    while (S != nullptr && hasil == nullptr) {
         adrProduk P = S->firstProduk;
-        while (P != NULL && hasil == NULL) {
+        while (P != nullptr && hasil == nullptr) {
             if (P->info.idProduk == idProduk) {
                 hasil = P;
                 pemilik = S;
@@ -181,7 +239,29 @@ adrProduk findProduk(ListSeller L, string idProduk, adrSeller &pemilik) {
                 P = P->next;
             }
         }
-        if (hasil == NULL) {
+        if (hasil == nullptr) {
+            S = S->next;
+        }
+    }
+    return hasil;
+}
+
+adrProduk findProdukByNama(ListSeller L, string namaProduk, adrSeller &pemilik) {
+    adrSeller S = L.first;
+    adrProduk hasil = nullptr;
+    pemilik = nullptr;
+
+    while (S != nullptr && hasil == nullptr) {
+        adrProduk P = S->firstProduk;
+        while (P != nullptr && hasil == nullptr) {
+            if (P->info.namaProduk == namaProduk) {
+                hasil = P;
+                pemilik = S;
+            } else {
+                P = P->next;
+            }
+        }
+        if (hasil == nullptr) {
             S = S->next;
         }
     }
@@ -189,10 +269,10 @@ adrProduk findProduk(ListSeller L, string idProduk, adrSeller &pemilik) {
 }
 
 adrProduk findProdukInSeller(adrSeller S, string idProduk) {
-    adrProduk hasil = NULL;
-    if (S != NULL) {
+    adrProduk hasil = nullptr;
+    if (S != nullptr) {
         adrProduk P = S->firstProduk;
-        while (P != NULL && hasil == NULL) {
+        while (P != nullptr && hasil == nullptr) {
             if (P->info.idProduk == idProduk) {
                 hasil = P;
             } else {
@@ -203,45 +283,86 @@ adrProduk findProdukInSeller(adrSeller S, string idProduk) {
     return hasil;
 }
 
+void showKategoriProdukUnik(ListSeller L) {
+    cout << "\n--- Daftar Kategori Produk yang Tersedia ---" << endl;
+    string daftarKat[200];
+    int jumlahKat = 0;
+    adrSeller S = L.first;
+
+    while (S != nullptr) {
+        adrProduk P = S->firstProduk;
+        while (P != nullptr) {
+            bool sudahAda = false;
+            for (int i = 0; i < jumlahKat; i++) {
+                if (daftarKat[i] == P->info.kategori) {
+                    sudahAda = true;
+                }
+            }
+            if (!sudahAda && jumlahKat < 200) {
+                daftarKat[jumlahKat] = P->info.kategori;
+                jumlahKat++;
+            }
+            P = P->next;
+        }
+        S = S->next;
+    }
+
+    if (jumlahKat == 0) {
+        cout << "(Belum ada kategori produk)" << endl;
+    } else {
+        for (int i = 0; i < jumlahKat; i++) {
+            cout << "- " << daftarKat[i] << endl;
+        }
+    }
+    cout << "--------------------------------------------" << endl;
+}
+
 void showProdukBySeller(adrSeller S) {
-    if (S != NULL) {
-        cout << "Toko: " << S->info.namaToko << " (" << S->info.idSeller << ") | Kategori: " << S->info.kategori << endl;
-        if (S->firstProduk == NULL) {
+    if (S != nullptr) {
+        cout << "\nToko: " << S->info.namaToko << " (" << S->info.idSeller << ") | Kategori Seller: " << S->info.kategori << endl;
+        if (S->firstProduk == nullptr) {
             cout << "  -> Seller ini belum memiliki produk." << endl;
         } else {
+            cout << "====================================================================================================" << endl;
+            cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
+            cout << "====================================================================================================" << endl;
             adrProduk P = S->firstProduk;
-            int nomor = 1;
-            while (P != NULL) {
-                cout << "  " << nomor << ". [" << P->info.idProduk << "] " << P->info.namaProduk << endl;
-                cout << "     Kategori : " << P->info.kategori
-                     << " | Harga: Rp" << P->info.harga
-                     << " | Stok: " << P->info.stok << endl;
+            while (P != nullptr) {
+                cout << P->info.idProduk << " | "
+                     << P->info.namaProduk << " | "
+                     << P->info.kategori << " | Rp"
+                     << P->info.harga << " | "
+                     << P->info.stok << " | "
+                     << S->info.namaToko << endl;
                 P = P->next;
-                nomor++;
             }
+            cout << "====================================================================================================" << endl;
         }
     }
 }
 
 void showAllProduk(ListSeller L) {
     adrSeller S = L.first;
-    int nomor = 1;
     bool adaProduk = false;
 
-    while (S != NULL) {
+    cout << "====================================================================================================" << endl;
+    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
+    cout << "====================================================================================================" << endl;
+    while (S != nullptr) {
         adrProduk P = S->firstProduk;
-        while (P != NULL) {
-            cout << nomor << ". [" << P->info.idProduk << "] " << P->info.namaProduk
-                 << " (Toko: " << S->info.namaToko << ")" << endl;
-            cout << "   Kategori : " << P->info.kategori
-                 << " | Harga: Rp" << P->info.harga
-                 << " | Stok: " << P->info.stok << endl;
-            nomor++;
+        while (P != nullptr) {
+            cout << P->info.idProduk << " | "
+                 << P->info.namaProduk << " | "
+                 << P->info.kategori << " | Rp"
+                 << P->info.harga << " | "
+                 << P->info.stok << " | "
+                 << S->info.namaToko << endl;
             adaProduk = true;
             P = P->next;
         }
         S = S->next;
     }
+    cout << "====================================================================================================" << endl;
 
     if (!adaProduk) {
         cout << "[Info] Belum ada produk yang tersimpan." << endl;
@@ -250,25 +371,28 @@ void showAllProduk(ListSeller L) {
 
 void showProdukByKategoriSeller(ListSeller L, string kategoriSeller) {
     adrSeller S = L.first;
-    int nomor = 1;
     bool ditemukan = false;
 
-    while (S != NULL) {
+    cout << "====================================================================================================" << endl;
+    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
+    cout << "====================================================================================================" << endl;
+    while (S != nullptr) {
         if (S->info.kategori == kategoriSeller) {
             adrProduk P = S->firstProduk;
-            while (P != NULL) {
-                cout << nomor << ". [" << P->info.idProduk << "] " << P->info.namaProduk
-                     << " (Toko: " << S->info.namaToko << " - " << S->info.kategori << ")" << endl;
-                cout << "   Kategori Produk: " << P->info.kategori
-                     << " | Harga: Rp" << P->info.harga
-                     << " | Stok: " << P->info.stok << endl;
-                nomor++;
+            while (P != nullptr) {
+                cout << P->info.idProduk << " | "
+                     << P->info.namaProduk << " | "
+                     << P->info.kategori << " | Rp"
+                     << P->info.harga << " | "
+                     << P->info.stok << " | "
+                     << S->info.namaToko << endl;
                 ditemukan = true;
                 P = P->next;
             }
         }
         S = S->next;
     }
+    cout << "====================================================================================================" << endl;
 
     if (!ditemukan) {
         cout << "[Info] Tidak ditemukan produk untuk kategori seller '" << kategoriSeller << "'." << endl;
@@ -277,25 +401,28 @@ void showProdukByKategoriSeller(ListSeller L, string kategoriSeller) {
 
 void showProdukByKategoriProduk(ListSeller L, string kategoriProduk) {
     adrSeller S = L.first;
-    int nomor = 1;
     bool ditemukan = false;
 
-    while (S != NULL) {
+    cout << "====================================================================================================" << endl;
+    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
+    cout << "====================================================================================================" << endl;
+    while (S != nullptr) {
         adrProduk P = S->firstProduk;
-        while (P != NULL) {
+        while (P != nullptr) {
             if (P->info.kategori == kategoriProduk) {
-                cout << nomor << ". [" << P->info.idProduk << "] " << P->info.namaProduk
-                     << " (Toko: " << S->info.namaToko << ")" << endl;
-                cout << "   Kategori : " << P->info.kategori
-                     << " | Harga: Rp" << P->info.harga
-                     << " | Stok: " << P->info.stok << endl;
-                nomor++;
+                cout << P->info.idProduk << " | "
+                     << P->info.namaProduk << " | "
+                     << P->info.kategori << " | Rp"
+                     << P->info.harga << " | "
+                     << P->info.stok << " | "
+                     << S->info.namaToko << endl;
                 ditemukan = true;
             }
             P = P->next;
         }
         S = S->next;
     }
+    cout << "====================================================================================================" << endl;
 
     if (!ditemukan) {
         cout << "[Info] Tidak ditemukan produk dengan kategori '" << kategoriProduk << "'." << endl;
@@ -304,26 +431,29 @@ void showProdukByKategoriProduk(ListSeller L, string kategoriProduk) {
 
 void cariProdukByKategoriDanHarga(ListSeller L, string kategori, int minHarga, int maxHarga) {
     adrSeller S = L.first;
-    int nomor = 1;
     bool ditemukan = false;
 
     cout << "\n--- Hasil Pencarian (Kategori: " << kategori << " | Rp" << minHarga << " - Rp" << maxHarga << ") ---" << endl;
-    while (S != NULL) {
+    cout << "====================================================================================================" << endl;
+    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
+    cout << "====================================================================================================" << endl;
+    while (S != nullptr) {
         adrProduk P = S->firstProduk;
-        while (P != NULL) {
+        while (P != nullptr) {
             if (P->info.kategori == kategori && P->info.harga >= minHarga && P->info.harga <= maxHarga) {
-                cout << nomor << ". [" << P->info.idProduk << "] " << P->info.namaProduk
-                     << " (Toko: " << S->info.namaToko << ")" << endl;
-                cout << "   Kategori : " << P->info.kategori
-                     << " | Harga: Rp" << P->info.harga
-                     << " | Stok: " << P->info.stok << endl;
-                nomor++;
+                cout << P->info.idProduk << " | "
+                     << P->info.namaProduk << " | "
+                     << P->info.kategori << " | Rp"
+                     << P->info.harga << " | "
+                     << P->info.stok << " | "
+                     << S->info.namaToko << endl;
                 ditemukan = true;
             }
             P = P->next;
         }
         S = S->next;
     }
+    cout << "====================================================================================================" << endl;
 
     if (!ditemukan) {
         cout << "[Info] Tidak ada produk yang sesuai dengan kriteria tersebut." << endl;
@@ -331,7 +461,7 @@ void cariProdukByKategoriDanHarga(ListSeller L, string kategori, int minHarga, i
 }
 
 void updateProduk(adrProduk P, infotypeProduk dataBaru) {
-    if (P != NULL) {
+    if (P != nullptr) {
         P->info.namaProduk = dataBaru.namaProduk;
         P->info.harga = dataBaru.harga;
         P->info.stok = dataBaru.stok;
@@ -340,37 +470,37 @@ void updateProduk(adrProduk P, infotypeProduk dataBaru) {
 }
 
 void deleteFirstProduk(adrSeller S, adrProduk &P) {
-    if (S != NULL && S->firstProduk != NULL) {
+    if (S != nullptr && S->firstProduk != nullptr) {
         P = S->firstProduk;
         S->firstProduk = P->next;
-        P->next = NULL;
+        P->next = nullptr;
     } else {
-        P = NULL;
+        P = nullptr;
     }
 }
 
 void deleteLastProduk(adrSeller S, adrProduk &P) {
-    if (S != NULL && S->firstProduk != NULL) {
-        if (S->firstProduk->next == NULL) {
+    if (S != nullptr && S->firstProduk != nullptr) {
+        if (S->firstProduk->next == nullptr) {
             P = S->firstProduk;
-            S->firstProduk = NULL;
+            S->firstProduk = nullptr;
         } else {
             adrProduk Q = S->firstProduk;
-            while (Q->next->next != NULL) {
+            while (Q->next->next != nullptr) {
                 Q = Q->next;
             }
             P = Q->next;
-            Q->next = NULL;
+            Q->next = nullptr;
         }
     } else {
-        P = NULL;
+        P = nullptr;
     }
 }
 
 void deleteProdukByID(adrSeller S, string idProduk, bool &berhasil) {
     berhasil = false;
-    if (S != NULL && S->firstProduk != NULL) {
-        adrProduk hapus = NULL;
+    if (S != nullptr && S->firstProduk != nullptr) {
+        adrProduk hapus = nullptr;
         if (S->firstProduk->info.idProduk == idProduk) {
             deleteFirstProduk(S, hapus);
             delete hapus;
@@ -378,10 +508,10 @@ void deleteProdukByID(adrSeller S, string idProduk, bool &berhasil) {
         } else {
             adrProduk prev = S->firstProduk;
             adrProduk curr = S->firstProduk->next;
-            while (curr != NULL && !berhasil) {
+            while (curr != nullptr && !berhasil) {
                 if (curr->info.idProduk == idProduk) {
                     prev->next = curr->next;
-                    curr->next = NULL;
+                    curr->next = nullptr;
                     delete curr;
                     berhasil = true;
                 } else {
@@ -410,21 +540,13 @@ void sortProdukBySeller(adrSeller S, int tipeSort) {
             bool perluTukar = false;
 
             if (tipeSort == 1) {
-                if (ptr1->info.harga > ptr1->next->info.harga) {
-                    perluTukar = true;
-                }
+                if (ptr1->info.harga > ptr1->next->info.harga) perluTukar = true;
             } else if (tipeSort == 2) {
-                if (ptr1->info.harga < ptr1->next->info.harga) {
-                    perluTukar = true;
-                }
+                if (ptr1->info.harga < ptr1->next->info.harga) perluTukar = true;
             } else if (tipeSort == 3) {
-                if (ptr1->info.stok < ptr1->next->info.stok) {
-                    perluTukar = true;
-                }
+                if (ptr1->info.stok < ptr1->next->info.stok) perluTukar = true;
             } else if (tipeSort == 4) {
-                if (ptr1->info.stok > ptr1->next->info.stok) {
-                    perluTukar = true;
-                }
+                if (ptr1->info.stok > ptr1->next->info.stok) perluTukar = true;
             }
 
             if (perluTukar) {
@@ -452,280 +574,192 @@ void initDummyData(ListSeller &L) {
     infotypeProduk dataProduk;
     adrSeller S;
 
-    dataSeller = {"SLR01", "Budi Santoso", "Budi Elektronik", "081211110001", "Bandung", "Elektronik"};
+    dataSeller = {"SLR01", "Budi_Santoso", "Budi_Elektronik", "081211110001", "Bandung", "Elektronik"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR02", "Siti Aminah", "Aminah Fashion", "081211110002", "Jakarta", "Fashion"};
+    dataSeller = {"SLR02", "Siti_Aminah", "Aminah_Fashion", "081211110002", "Jakarta", "Fashion"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR03", "Andi Wijaya", "Wijaya Sport", "081211110003", "Surabaya", "Olahraga"};
+    dataSeller = {"SLR03", "Andi_Wijaya", "Wijaya_Sport", "081211110003", "Surabaya", "Olahraga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR04", "Rina Kartika", "Kartika Books", "081211110004", "Yogyakarta", "Buku"};
+    dataSeller = {"SLR04", "Dedi_Kurniawan", "Dedi_Gadget", "081211110004", "Medan", "Elektronik"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR05", "Dedi Kurniawan", "Dedi Gadget", "081211110005", "Medan", "Elektronik"};
+    dataSeller = {"SLR05", "Maya_Sari", "Maya_Kosmetik", "081211110005", "Semarang", "Kecantikan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR06", "Maya Sari", "Maya Kosmetik", "081211110006", "Semarang", "Kecantikan"};
+    dataSeller = {"SLR06", "Rizky_Pratama", "Pratama_Komputer", "081211110006", "Makassar", "Elektronik"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR07", "Rizky Pratama", "Pratama Komputer", "081211110007", "Makassar", "Elektronik"};
+    dataSeller = {"SLR07", "Nurul_Hidayah", "Nurul_Hijab", "081211110007", "Malang", "Fashion"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR08", "Nurul Hidayah", "Nurul Hijab", "081211110008", "Malang", "Fashion"};
+    dataSeller = {"SLR08", "Agus_Setiawan", "Setiawan_Otomotif", "081211110008", "Denpasar", "Otomotif"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR09", "Agus Setiawan", "Setiawan Otomotif", "081211110009", "Denpasar", "Otomotif"};
+    dataSeller = {"SLR09", "Dewi_Lestari", "Lestari_Home", "081211110009", "Palembang", "RumahTangga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR10", "Dewi Lestari", "Lestari Home", "081211110010", "Palembang", "RumahTangga"};
+    dataSeller = {"SLR10", "Eko_Saputra", "Eko_Outdoor", "081211110010", "Solo", "Olahraga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR11", "Fajar Nugroho", "Fajar Audio", "081211110011", "Bogor", "Elektronik"};
+    dataSeller = {"SLR11", "Wulan_Dari", "Wulan_Skincare", "081211110011", "Padang", "Kecantikan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR12", "Indah Permata", "Permata Aksesoris", "081211110012", "Depok", "Fashion"};
+    dataSeller = {"SLR12", "Ilham_Maulana", "Maulana_Sepatu", "081211110012", "Pekanbaru", "Fashion"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR13", "Hendra Gunawan", "Gunawan Perkakas", "081211110013", "Tangerang", "Pertukangan"};
+    dataSeller = {"SLR13", "Ratna_Sari", "Ratna_Dapur", "081211110013", "Lampung", "RumahTangga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR14", "Fitriani", "Fitri Bakery", "081211110014", "Bekasi", "Makanan"};
+    dataSeller = {"SLR14", "Fitriani", "Fitri_Bakery", "081211110014", "Bekasi", "Makanan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR15", "Eko Saputra", "Eko Outdoor", "081211110015", "Solo", "Olahraga"};
+    dataSeller = {"SLR15", "Doni_Prabowo", "Doni_Gym", "081211110015", "Bogor", "Olahraga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR16", "Wulan Dari", "Wulan Skincare", "081211110016", "Padang", "Kecantikan"};
+    dataSeller = {"SLR16", "Bella_Shofie", "Bella_Beauty", "081211110016", "Depok", "Kecantikan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR17", "Ilham Maulana", "Maulana Sepatu", "081211110017", "Pekanbaru", "Fashion"};
+    dataSeller = {"SLR17", "Hendra_Motor", "Hendra_Garage", "081211110017", "Tangerang", "Otomotif"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR18", "Ratna Sari", "Ratna Dapur", "081211110018", "Bandar Lampung", "RumahTangga"};
+    dataSeller = {"SLR18", "Rudi_Sparepart", "Rudi_Otoparts", "081211110018", "Cirebon", "Otomotif"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR19", "Joko Susilo", "Joko Kamera", "081211110019", "Banjarmasin", "Elektronik"};
+    dataSeller = {"SLR19", "Intan_Permata", "Intan_Living", "081211110019", "Yogyakarta", "RumahTangga"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR20", "Lina Marlina", "Marlina Tas", "081211110020", "Pontianak", "Fashion"};
+    dataSeller = {"SLR20", "Chef_Juna", "Juna_Snack", "081211110020", "Bandung", "Makanan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR21", "Bayu Pamungkas", "Bayu Gaming", "081211110021", "Samarinda", "Elektronik"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR22", "Ayu Ting", "Ayu Kids", "081211110022", "Manado", "Anak"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR23", "Reza Rahadian", "Reza Jam Tangan", "081211110023", "Mataram", "Fashion"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR24", "Nadia Vega", "Nadia Petshop", "081211110024", "Batam", "Hewan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR25", "Taufik Hidayat", "Taufik Herbal", "081211110025", "Cirebon", "Kesehatan"};
+    dataSeller = {"SLR21", "Sari_Kuliner", "Sari_Catering", "081211110021", "Surabaya", "Makanan"};
     insertLastSeller(L, alokasiSeller(dataSeller));
 
     S = findSeller(L, "SLR01");
-    if (S != NULL) {
-        dataProduk = {"PRD01", "Laptop Gaming ASUS TUF", 14500000, 5, "Elektronik"};
+    if (S != nullptr) {
+        dataProduk = {"PRD01", "Laptop_Gaming_ASUS_TUF", 14500000, 5, "Elektronik"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD02", "Mouse Wireless Logitech", 250000, 20, "Aksesoris"};
+        dataProduk = {"PRD02", "Mouse_Wireless_Logitech", 250000, 20, "Aksesoris"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD03", "Keyboard Mechanical RGB", 650000, 12, "Aksesoris"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR02");
-    if (S != NULL) {
-        dataProduk = {"PRD04", "Kemeja Flanel Pria", 175000, 30, "Pakaian"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD05", "Celana Cargo Hitam", 220000, 15, "Pakaian"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD06", "Jaket Denim Oversize", 310000, 10, "Pakaian"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR03");
-    if (S != NULL) {
-        dataProduk = {"PRD07", "Sepatu Lari Running Pro", 850000, 8, "Olahraga"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD08", "Raket Badminton Carbon", 450000, 14, "Olahraga"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD09", "Matras Yoga Anti Slip", 150000, 25, "Olahraga"};
+        dataProduk = {"PRD03", "Keyboard_Mechanical_RGB", 650000, 12, "Aksesoris"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR04");
-    if (S != NULL) {
-        dataProduk = {"PRD10", "Buku Algoritma dan Struktur Data", 120000, 40, "Buku"};
+    if (S != nullptr) {
+        dataProduk = {"PRD04", "Smartphone_Android_5G", 4200000, 9, "Elektronik"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD11", "Novel Fiksi Sains", 95000, 18, "Buku"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD12", "Kamus Bahasa Inggris Lengkap", 110000, 22, "Buku"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR05");
-    if (S != NULL) {
-        dataProduk = {"PRD13", "Smartphone Android 5G", 4200000, 9, "Gadget"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD14", "Powerbank 20000mAh Fast Charge", 320000, 35, "Aksesoris"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD15", "Kabel Data Type-C Braided", 65000, 50, "Aksesoris"};
+        dataProduk = {"PRD05", "Powerbank_20000mAh", 320000, 35, "Aksesoris"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR06");
-    if (S != NULL) {
-        dataProduk = {"PRD16", "Lipstik Matte Tahan Lama", 85000, 45, "Kecantikan"};
+    if (S != nullptr) {
+        dataProduk = {"PRD06", "Monitor_IPS_24_Inch", 2100000, 7, "Elektronik"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD17", "Bedak Tabur Translucent", 115000, 30, "Kecantikan"};
+        dataProduk = {"PRD07", "SSD_NVMe_1TB_Gen4", 1150000, 16, "Komputer"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD18", "Mascara Waterproof", 90000, 28, "Kecantikan"};
+        dataProduk = {"PRD08", "RAM_DDR4_16GB", 620000, 20, "Komputer"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD09", "Processor_Ryzen_7", 3500000, 8, "Komputer"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+    }
+    S = findSeller(L, "SLR02");
+    if (S != nullptr) {
+        dataProduk = {"PRD10", "Kemeja_Flanel_Pria", 175000, 30, "Pakaian"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD11", "Celana_Cargo_Hitam", 220000, 15, "Pakaian"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD12", "Jaket_Denim_Oversize", 310000, 10, "Pakaian"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR07");
-    if (S != NULL) {
-        dataProduk = {"PRD19", "Monitor IPS 24 Inch 144Hz", 2100000, 7, "Komputer"};
+    if (S != nullptr) {
+        dataProduk = {"PRD13", "Pashmina_Ceruty", 45000, 60, "Pakaian"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD20", "SSD NVMe 1TB Gen4", 1150000, 16, "Komputer"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD21", "RAM DDR4 16GB 3200MHz", 620000, 20, "Komputer"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR08");
-    if (S != NULL) {
-        dataProduk = {"PRD22", "Pashmina Ceruty Babydoll", 45000, 60, "FashionMuslim"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD23", "Gamis Syari Polos", 240000, 15, "FashionMuslim"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD24", "Ciput Rajut Anti Pusing", 15000, 100, "FashionMuslim"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR09");
-    if (S != NULL) {
-        dataProduk = {"PRD25", "Oli Mesin Sintetik 1L", 75000, 40, "Otomotif"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD26", "Helm Full Face SNI", 550000, 11, "Otomotif"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD27", "Sarung Tangan Touring", 95000, 25, "Otomotif"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR10");
-    if (S != NULL) {
-        dataProduk = {"PRD28", "Sprei Katun Jepang Queen", 185000, 19, "RumahTangga"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD29", "Lampu Tidur LED Minimalis", 60000, 32, "RumahTangga"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD30", "Rak Sepatu Susun 5", 130000, 14, "RumahTangga"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR11");
-    if (S != NULL) {
-        dataProduk = {"PRD31", "Headphone Studio Monitor", 950000, 9, "Audio"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD32", "TWS Bluetooth Noise Cancelling", 380000, 24, "Audio"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD33", "Microphone Condenser USB", 490000, 13, "Audio"};
+        dataProduk = {"PRD14", "Gamis_Syari_Polos", 240000, 15, "Pakaian"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR12");
-    if (S != NULL) {
-        dataProduk = {"PRD34", "Kalung Titanium Anti Karat", 70000, 35, "Aksesoris"};
+    if (S != nullptr) {
+        dataProduk = {"PRD15", "Sneakers_Kanvas_Putih", 260000, 18, "Sepatu"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD35", "Gelang Kulit Pria", 55000, 40, "Aksesoris"};
+        dataProduk = {"PRD16", "Sepatu_Pantofel_Kulit", 390000, 12, "Sepatu"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD36", "Kacamata Anti Radiasi", 125000, 22, "Aksesoris"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR13");
-    if (S != NULL) {
-        dataProduk = {"PRD37", "Bor Listrik Cordless 12V", 480000, 10, "Pertukangan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD38", "Set Kunci Pas Lengkap", 210000, 17, "Pertukangan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD39", "Meteran Tukang 5 Meter", 35000, 45, "Pertukangan"};
+        dataProduk = {"PRD17", "Sandal_Gunung_Webbing", 135000, 29, "Sepatu"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
-    S = findSeller(L, "SLR14");
-    if (S != NULL) {
-        dataProduk = {"PRD40", "Brownies Panggang Coklat", 65000, 20, "Makanan"};
+    S = findSeller(L, "SLR03");
+    if (S != nullptr) {
+        dataProduk = {"PRD18", "Sepatu_Lari_Running_Pro", 850000, 8, "Olahraga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD41", "Kue Kering Nastar Toples", 85000, 25, "Makanan"};
+        dataProduk = {"PRD19", "Raket_Badminton_Carbon", 450000, 14, "Olahraga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD42", "Roti Sobek Keju Susu", 30000, 30, "Makanan"};
+    }
+    S = findSeller(L, "SLR10");
+    if (S != nullptr) {
+        dataProduk = {"PRD20", "Tenda_Camping_4_Orang", 680000, 8, "Olahraga"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD21", "Tas_Gunung_Carrier_60L", 520000, 12, "Olahraga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR15");
-    if (S != NULL) {
-        dataProduk = {"PRD43", "Tenda Camping Kapasitas 4 Orang", 680000, 8, "Outdoor"};
+    if (S != nullptr) {
+        dataProduk = {"PRD22", "Dumbbell_Set_20kg", 480000, 15, "Olahraga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD44", "Tas Gunung Carrier 60L", 520000, 12, "Outdoor"};
+        dataProduk = {"PRD23", "Matras_Yoga_Anti_Slip", 150000, 25, "Olahraga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD45", "Kompor Portable Mini", 115000, 27, "Outdoor"};
+    }
+    S = findSeller(L, "SLR05");
+    if (S != nullptr) {
+        dataProduk = {"PRD24", "Lipstik_Matte_Tahan_Lama", 85000, 45, "Kecantikan"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD25", "Bedak_Tabur_Translucent", 115000, 30, "Kecantikan"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+    }
+    S = findSeller(L, "SLR11");
+    if (S != nullptr) {
+        dataProduk = {"PRD26", "Facial_Wash_Oil_Control", 42000, 50, "Kecantikan"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD27", "Serum_Niacinamide_5%", 98000, 33, "Kecantikan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR16");
-    if (S != NULL) {
-        dataProduk = {"PRD46", "Facial Wash Oil Control", 42000, 50, "Skincare"};
+    if (S != nullptr) {
+        dataProduk = {"PRD28", "Sunscreen_SPF_50", 78000, 40, "Kecantikan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD47", "Serum Niacinamide 5%", 98000, 33, "Skincare"};
+        dataProduk = {"PRD29", "Moisturizer_Ceramide", 110000, 25, "Kecantikan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD48", "Sunscreen SPF 50 PA++++", 78000, 40, "Skincare"};
+    }
+    S = findSeller(L, "SLR08");
+    if (S != nullptr) {
+        dataProduk = {"PRD30", "Oli_Mesin_Sintetik_1L", 75000, 40, "Otomotif"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+        dataProduk = {"PRD31", "Helm_Full_Face_SNI", 550000, 11, "Otomotif"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR17");
-    if (S != NULL) {
-        dataProduk = {"PRD49", "Sneakers Kanvas Putih", 260000, 18, "Sepatu"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD50", "Sepatu Pantofel Kulit", 390000, 12, "Sepatu"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD51", "Sandal Gunung Tali Webbing", 135000, 29, "Sepatu"};
+    if (S != nullptr) {
+        dataProduk = {"PRD32", "Sarung_Tangan_Touring", 95000, 25, "Otomotif"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR18");
-    if (S != NULL) {
-        dataProduk = {"PRD52", "Wajan Teflon Anti Lengket 28cm", 145000, 21, "Dapur"};
+    if (S != nullptr) {
+        dataProduk = {"PRD33", "Kampas_Rem_Cakram", 65000, 30, "Otomotif"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD53", "Set Pisau Dapur Stainless", 120000, 26, "Dapur"};
+    }
+    S = findSeller(L, "SLR09");
+    if (S != nullptr) {
+        dataProduk = {"PRD34", "Sprei_Katun_Jepang", 185000, 19, "RumahTangga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD54", "Blender Jus Portable", 165000, 19, "Dapur"};
+        dataProduk = {"PRD35", "Lampu_Tidur_LED", 60000, 32, "RumahTangga"};
+        insertFirstProduk(S, alokasiProduk(dataProduk));
+    }
+    S = findSeller(L, "SLR13");
+    if (S != nullptr) {
+        dataProduk = {"PRD36", "Wajan_Teflon_28cm", 145000, 21, "RumahTangga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR19");
-    if (S != NULL) {
-        dataProduk = {"PRD55", "Kamera Mirrorless Kit", 7800000, 4, "Fotografi"};
+    if (S != nullptr) {
+        dataProduk = {"PRD37", "Rak_Sepatu_Susun_5", 130000, 14, "RumahTangga"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD56", "Tripod Aluminium 150cm", 190000, 15, "Fotografi"};
+    }
+    S = findSeller(L, "SLR14");
+    if (S != nullptr) {
+        dataProduk = {"PRD38", "Brownies_Panggang_Coklat", 65000, 20, "Makanan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD57", "Memory Card SDXC 128GB", 240000, 28, "Fotografi"};
+        dataProduk = {"PRD39", "Kue_Kering_Nastar", 85000, 25, "Makanan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR20");
-    if (S != NULL) {
-        dataProduk = {"PRD58", "Tas Ransel Laptop Waterproof", 230000, 22, "Tas"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD59", "Sling Bag Kanvas Kasual", 95000, 34, "Tas"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD60", "Totebag Kulit Sintetis", 140000, 20, "Tas"};
+    if (S != nullptr) {
+        dataProduk = {"PRD40", "Keripik_Singkong_Balado", 35000, 50, "Makanan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
     S = findSeller(L, "SLR21");
-    if (S != NULL) {
-        dataProduk = {"PRD61", "Gamepad Wireless PC/PS", 340000, 16, "Gaming"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD62", "Mousepad Deskmat XL", 85000, 38, "Gaming"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD63", "Cooling Pad Laptop 6 Fan", 175000, 14, "Gaming"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR22");
-    if (S != NULL) {
-        dataProduk = {"PRD64", "Setelan Baju Tidur Anak", 65000, 42, "PakaianAnak"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD65", "Mainan Balok Susun Edukasi", 110000, 25, "Mainan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD66", "Botol Minum Anak Sedotan", 48000, 36, "PerlengkapanAnak"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR23");
-    if (S != NULL) {
-        dataProduk = {"PRD67", "Jam Tangan Analog Kulit", 310000, 13, "JamTangan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD68", "Smartwatch Fitness Tracker", 450000, 19, "JamTangan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD69", "Jam Tangan Digital Sport", 180000, 24, "JamTangan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR24");
-    if (S != NULL) {
-        dataProduk = {"PRD70", "Makanan Kucing Dry Food 1kg", 45000, 55, "Hewan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD71", "Pasir Kucing Wangi Kopi 10L", 50000, 40, "Hewan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD72", "Kandang Lipat Besi Size M", 195000, 10, "Hewan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-    }
-    S = findSeller(L, "SLR25");
-    if (S != NULL) {
-        dataProduk = {"PRD73", "Madu Hutan Murni 500ml", 110000, 28, "Kesehatan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD74", "Teh Hijau Celup Organik", 38000, 45, "Kesehatan"};
-        insertFirstProduk(S, alokasiProduk(dataProduk));
-        dataProduk = {"PRD75", "Minyak Kayu Putih 120ml", 42000, 50, "Kesehatan"};
+    if (S != nullptr) {
+        dataProduk = {"PRD41", "Sambal_Roast_Beef_Botol", 55000, 30, "Makanan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
 }
