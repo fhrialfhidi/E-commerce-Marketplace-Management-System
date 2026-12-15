@@ -1,5 +1,64 @@
 #include "header.h"
 
+// Helper garis & header tabel agar seluruh kolom sejajar
+void printGarisSeller() {
+    cout << "+---------+--------------------+----------------------+-----------------+----------------+------------------+" << endl;
+}
+
+void printHeaderSeller() {
+    printGarisSeller();
+    cout << "| " << left << setw(7)  << "ID"
+         << " | " << left << setw(18) << "Nama Seller"
+         << " | " << left << setw(20) << "Nama Toko"
+         << " | " << left << setw(15) << "Kategori"
+         << " | " << left << setw(14) << "No. Telepon"
+         << " | " << left << setw(16) << "Alamat" << " |" << endl;
+    printGarisSeller();
+}
+
+void printGarisProduk() {
+    cout << "+---------+------------------------------+-----------------+----------------+--------+----------------------+" << endl;
+}
+
+void printHeaderProduk() {
+    printGarisProduk();
+    cout << "| " << left << setw(7)  << "ID"
+         << " | " << left << setw(28) << "Nama Produk"
+         << " | " << left << setw(15) << "Kategori"
+         << " | " << left << setw(14) << "Harga"
+         << " | " << left << setw(6)  << "Stok"
+         << " | " << left << setw(20) << "Toko" << " |" << endl;
+    printGarisProduk();
+}
+
+void tambahKategoriUnik(DaftarKategori &K, string namaKategori) {
+    for (int i = 0; i < K.jumlah; i++) {
+        if (K.nama[i] == namaKategori) {
+            return;
+        }
+    }
+    if (K.jumlah < 100) {
+        K.nama[K.jumlah] = namaKategori;
+        K.jumlah++;
+    }
+}
+
+void initKategori(DaftarKategori &katSeller, DaftarKategori &katProduk, ListSeller L) {
+    katSeller.jumlah = 0;
+    katProduk.jumlah = 0;
+
+    adrSeller S = L.first;
+    while (S != nullptr) {
+        tambahKategoriUnik(katSeller, S->info.kategori);
+        adrProduk P = S->firstProduk;
+        while (P != nullptr) {
+            tambahKategoriUnik(katProduk, P->info.kategori);
+            P = P->next;
+        }
+        S = S->next;
+    }
+}
+
 void createListSeller(ListSeller &L) {
     L.first = nullptr;
 }
@@ -61,68 +120,50 @@ void showAllIDSeller(ListSeller L) {
     cout << "\n--- Daftar ID Seller yang Sudah Terdaftar ---" << endl;
     if (L.first == nullptr) {
         cout << "(Belum ada seller terdaftar)" << endl;
-    } else {
-        adrSeller P = L.first;
-        int hitung = 0;
-        while (P != nullptr) {
-            cout << P->info.idSeller << " (" << P->info.namaToko << ")  |  ";
-            hitung++;
-            if (hitung % 3 == 0) cout << endl;
-            P = P->next;
-        }
-        if (hitung % 3 != 0) cout << endl;
-    }
-    cout << "---------------------------------------------" << endl;
-}
-
-void showKategoriSellerUnik(ListSeller L) {
-    cout << "\n--- Daftar Kategori Seller yang Tersedia ---" << endl;
-    if (L.first == nullptr) {
-        cout << "(Belum ada data seller)" << endl;
         return;
     }
-    string daftarKat[100];
-    int jumlahKat = 0;
-    adrSeller P = L.first;
 
+    string garis = "+----------------------------+----------------------------+----------------------------+";
+    cout << garis << endl;
+
+    adrSeller P = L.first;
+    int hitung = 0;
     while (P != nullptr) {
-        bool sudahAda = false;
-        for (int i = 0; i < jumlahKat; i++) {
-            if (daftarKat[i] == P->info.kategori) {
-                sudahAda = true;
-            }
-        }
-        if (!sudahAda && jumlahKat < 100) {
-            daftarKat[jumlahKat] = P->info.kategori;
-            jumlahKat++;
+        string label = P->info.idSeller + " (" + P->info.namaToko + ")";
+        cout << "| " << left << setw(26) << label << " ";
+        hitung++;
+        if (hitung % 3 == 0) {
+            cout << "|" << endl;
         }
         P = P->next;
     }
 
-    for (int i = 0; i < jumlahKat; i++) {
-        cout << "- " << daftarKat[i] << endl;
+    if (hitung % 3 != 0) {
+        int sisa = 3 - (hitung % 3);
+        for (int i = 0; i < sisa; i++) {
+            cout << "| " << left << setw(26) << "" << " ";
+        }
+        cout << "|" << endl;
     }
-    cout << "--------------------------------------------" << endl;
+    cout << garis << endl;
 }
 
 void showAllSeller(ListSeller L) {
     if (L.first == nullptr) {
         cout << "Belum ada data seller yang tersimpan." << endl;
     } else {
-        cout << "====================================================================================================" << endl;
-        cout << "ID | Nama Seller | Nama Toko | Kategori | No. Telepon | Alamat" << endl;
-        cout << "====================================================================================================" << endl;
+        printHeaderSeller();
         adrSeller P = L.first;
         while (P != nullptr) {
-            cout << P->info.idSeller << " | "
-                 << P->info.namaSeller << " | "
-                 << P->info.namaToko << " | "
-                 << P->info.kategori << " | "
-                 << P->info.noTelp << " | "
-                 << P->info.alamat << endl;
+            cout << "| " << left << setw(7)  << P->info.idSeller
+                 << " | " << left << setw(18) << P->info.namaSeller
+                 << " | " << left << setw(20) << P->info.namaToko
+                 << " | " << left << setw(15) << P->info.kategori
+                 << " | " << left << setw(14) << P->info.noTelp
+                 << " | " << left << setw(16) << P->info.alamat << " |" << endl;
             P = P->next;
         }
-        cout << "====================================================================================================" << endl;
+        printGarisSeller();
     }
 }
 
@@ -130,22 +171,21 @@ void showSellerByKategori(ListSeller L, string kategori) {
     adrSeller P = L.first;
     bool ditemukan = false;
 
-    cout << "====================================================================================================" << endl;
-    cout << "ID | Nama Seller | Nama Toko | Kategori | No. Telepon | Alamat" << endl;
-    cout << "====================================================================================================" << endl;
+    printHeaderSeller();
     while (P != nullptr) {
         if (P->info.kategori == kategori) {
-            cout << P->info.idSeller << " | "
-                 << P->info.namaSeller << " | "
-                 << P->info.namaToko << " | "
-                 << P->info.kategori << " | "
-                 << P->info.noTelp << " | "
-                 << P->info.alamat << endl;
+            cout << "| " << left << setw(7)  << P->info.idSeller
+                 << " | " << left << setw(18) << P->info.namaSeller
+                 << " | " << left << setw(20) << P->info.namaToko
+                 << " | " << left << setw(15) << P->info.kategori
+                 << " | " << left << setw(14) << P->info.noTelp
+                 << " | " << left << setw(16) << P->info.alamat << " |" << endl;
             ditemukan = true;
         }
         P = P->next;
     }
-    cout << "====================================================================================================" << endl;
+    printGarisSeller();
+
     if (!ditemukan) {
         cout << "[Info] Tidak ada seller dengan kategori '" << kategori << "'." << endl;
     }
@@ -165,26 +205,6 @@ void deleteFirstSeller(ListSeller &L, adrSeller &P) {
         deleteAllProduk(P);
         L.first = P->next;
         P->next = nullptr;
-    } else {
-        P = nullptr;
-    }
-}
-
-void deleteLastSeller(ListSeller &L, adrSeller &P) {
-    if (L.first != nullptr) {
-        if (L.first->next == nullptr) {
-            P = L.first;
-            deleteAllProduk(P);
-            L.first = nullptr;
-        } else {
-            adrSeller Q = L.first;
-            while (Q->next->next != nullptr) {
-                Q = Q->next;
-            }
-            P = Q->next;
-            deleteAllProduk(P);
-            Q->next = nullptr;
-        }
     } else {
         P = nullptr;
     }
@@ -283,60 +303,25 @@ adrProduk findProdukInSeller(adrSeller S, string idProduk) {
     return hasil;
 }
 
-void showKategoriProdukUnik(ListSeller L) {
-    cout << "\n--- Daftar Kategori Produk yang Tersedia ---" << endl;
-    string daftarKat[200];
-    int jumlahKat = 0;
-    adrSeller S = L.first;
-
-    while (S != nullptr) {
-        adrProduk P = S->firstProduk;
-        while (P != nullptr) {
-            bool sudahAda = false;
-            for (int i = 0; i < jumlahKat; i++) {
-                if (daftarKat[i] == P->info.kategori) {
-                    sudahAda = true;
-                }
-            }
-            if (!sudahAda && jumlahKat < 200) {
-                daftarKat[jumlahKat] = P->info.kategori;
-                jumlahKat++;
-            }
-            P = P->next;
-        }
-        S = S->next;
-    }
-
-    if (jumlahKat == 0) {
-        cout << "(Belum ada kategori produk)" << endl;
-    } else {
-        for (int i = 0; i < jumlahKat; i++) {
-            cout << "- " << daftarKat[i] << endl;
-        }
-    }
-    cout << "--------------------------------------------" << endl;
-}
-
 void showProdukBySeller(adrSeller S) {
     if (S != nullptr) {
         cout << "\nToko: " << S->info.namaToko << " (" << S->info.idSeller << ") | Kategori Seller: " << S->info.kategori << endl;
         if (S->firstProduk == nullptr) {
             cout << "  -> Seller ini belum memiliki produk." << endl;
         } else {
-            cout << "====================================================================================================" << endl;
-            cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
-            cout << "====================================================================================================" << endl;
+            printHeaderProduk();
             adrProduk P = S->firstProduk;
             while (P != nullptr) {
-                cout << P->info.idProduk << " | "
-                     << P->info.namaProduk << " | "
-                     << P->info.kategori << " | Rp"
-                     << P->info.harga << " | "
-                     << P->info.stok << " | "
-                     << S->info.namaToko << endl;
+                string hargaStr = "Rp" + to_string(P->info.harga);
+                cout << "| " << left << setw(7)  << P->info.idProduk
+                     << " | " << left << setw(28) << P->info.namaProduk
+                     << " | " << left << setw(15) << P->info.kategori
+                     << " | " << left << setw(14) << hargaStr
+                     << " | " << left << setw(6)  << P->info.stok
+                     << " | " << left << setw(20) << S->info.namaToko << " |" << endl;
                 P = P->next;
             }
-            cout << "====================================================================================================" << endl;
+            printGarisProduk();
         }
     }
 }
@@ -345,24 +330,23 @@ void showAllProduk(ListSeller L) {
     adrSeller S = L.first;
     bool adaProduk = false;
 
-    cout << "====================================================================================================" << endl;
-    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
-    cout << "====================================================================================================" << endl;
+    printHeaderProduk();
     while (S != nullptr) {
         adrProduk P = S->firstProduk;
         while (P != nullptr) {
-            cout << P->info.idProduk << " | "
-                 << P->info.namaProduk << " | "
-                 << P->info.kategori << " | Rp"
-                 << P->info.harga << " | "
-                 << P->info.stok << " | "
-                 << S->info.namaToko << endl;
+            string hargaStr = "Rp" + to_string(P->info.harga);
+            cout << "| " << left << setw(7)  << P->info.idProduk
+                 << " | " << left << setw(28) << P->info.namaProduk
+                 << " | " << left << setw(15) << P->info.kategori
+                 << " | " << left << setw(14) << hargaStr
+                 << " | " << left << setw(6)  << P->info.stok
+                 << " | " << left << setw(20) << S->info.namaToko << " |" << endl;
             adaProduk = true;
             P = P->next;
         }
         S = S->next;
     }
-    cout << "====================================================================================================" << endl;
+    printGarisProduk();
 
     if (!adaProduk) {
         cout << "[Info] Belum ada produk yang tersimpan." << endl;
@@ -373,26 +357,25 @@ void showProdukByKategoriSeller(ListSeller L, string kategoriSeller) {
     adrSeller S = L.first;
     bool ditemukan = false;
 
-    cout << "====================================================================================================" << endl;
-    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
-    cout << "====================================================================================================" << endl;
+    printHeaderProduk();
     while (S != nullptr) {
         if (S->info.kategori == kategoriSeller) {
             adrProduk P = S->firstProduk;
             while (P != nullptr) {
-                cout << P->info.idProduk << " | "
-                     << P->info.namaProduk << " | "
-                     << P->info.kategori << " | Rp"
-                     << P->info.harga << " | "
-                     << P->info.stok << " | "
-                     << S->info.namaToko << endl;
+                string hargaStr = "Rp" + to_string(P->info.harga);
+                cout << "| " << left << setw(7)  << P->info.idProduk
+                     << " | " << left << setw(28) << P->info.namaProduk
+                     << " | " << left << setw(15) << P->info.kategori
+                     << " | " << left << setw(14) << hargaStr
+                     << " | " << left << setw(6)  << P->info.stok
+                     << " | " << left << setw(20) << S->info.namaToko << " |" << endl;
                 ditemukan = true;
                 P = P->next;
             }
         }
         S = S->next;
     }
-    cout << "====================================================================================================" << endl;
+    printGarisProduk();
 
     if (!ditemukan) {
         cout << "[Info] Tidak ditemukan produk untuk kategori seller '" << kategoriSeller << "'." << endl;
@@ -403,26 +386,25 @@ void showProdukByKategoriProduk(ListSeller L, string kategoriProduk) {
     adrSeller S = L.first;
     bool ditemukan = false;
 
-    cout << "====================================================================================================" << endl;
-    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
-    cout << "====================================================================================================" << endl;
+    printHeaderProduk();
     while (S != nullptr) {
         adrProduk P = S->firstProduk;
         while (P != nullptr) {
             if (P->info.kategori == kategoriProduk) {
-                cout << P->info.idProduk << " | "
-                     << P->info.namaProduk << " | "
-                     << P->info.kategori << " | Rp"
-                     << P->info.harga << " | "
-                     << P->info.stok << " | "
-                     << S->info.namaToko << endl;
+                string hargaStr = "Rp" + to_string(P->info.harga);
+                cout << "| " << left << setw(7)  << P->info.idProduk
+                     << " | " << left << setw(28) << P->info.namaProduk
+                     << " | " << left << setw(15) << P->info.kategori
+                     << " | " << left << setw(14) << hargaStr
+                     << " | " << left << setw(6)  << P->info.stok
+                     << " | " << left << setw(20) << S->info.namaToko << " |" << endl;
                 ditemukan = true;
             }
             P = P->next;
         }
         S = S->next;
     }
-    cout << "====================================================================================================" << endl;
+    printGarisProduk();
 
     if (!ditemukan) {
         cout << "[Info] Tidak ditemukan produk dengan kategori '" << kategoriProduk << "'." << endl;
@@ -434,26 +416,25 @@ void cariProdukByKategoriDanHarga(ListSeller L, string kategori, int minHarga, i
     bool ditemukan = false;
 
     cout << "\n--- Hasil Pencarian (Kategori: " << kategori << " | Rp" << minHarga << " - Rp" << maxHarga << ") ---" << endl;
-    cout << "====================================================================================================" << endl;
-    cout << "ID | Nama Produk | Kategori | Harga | Stok | Toko" << endl;
-    cout << "====================================================================================================" << endl;
+    printHeaderProduk();
     while (S != nullptr) {
         adrProduk P = S->firstProduk;
         while (P != nullptr) {
             if (P->info.kategori == kategori && P->info.harga >= minHarga && P->info.harga <= maxHarga) {
-                cout << P->info.idProduk << " | "
-                     << P->info.namaProduk << " | "
-                     << P->info.kategori << " | Rp"
-                     << P->info.harga << " | "
-                     << P->info.stok << " | "
-                     << S->info.namaToko << endl;
+                string hargaStr = "Rp" + to_string(P->info.harga);
+                cout << "| " << left << setw(7)  << P->info.idProduk
+                     << " | " << left << setw(28) << P->info.namaProduk
+                     << " | " << left << setw(15) << P->info.kategori
+                     << " | " << left << setw(14) << hargaStr
+                     << " | " << left << setw(6)  << P->info.stok
+                     << " | " << left << setw(20) << S->info.namaToko << " |" << endl;
                 ditemukan = true;
             }
             P = P->next;
         }
         S = S->next;
     }
-    cout << "====================================================================================================" << endl;
+    printGarisProduk();
 
     if (!ditemukan) {
         cout << "[Info] Tidak ada produk yang sesuai dengan kriteria tersebut." << endl;
@@ -474,24 +455,6 @@ void deleteFirstProduk(adrSeller S, adrProduk &P) {
         P = S->firstProduk;
         S->firstProduk = P->next;
         P->next = nullptr;
-    } else {
-        P = nullptr;
-    }
-}
-
-void deleteLastProduk(adrSeller S, adrProduk &P) {
-    if (S != nullptr && S->firstProduk != nullptr) {
-        if (S->firstProduk->next == nullptr) {
-            P = S->firstProduk;
-            S->firstProduk = nullptr;
-        } else {
-            adrProduk Q = S->firstProduk;
-            while (Q->next->next != nullptr) {
-                Q = Q->next;
-            }
-            P = Q->next;
-            Q->next = nullptr;
-        }
     } else {
         P = nullptr;
     }

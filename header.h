@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <iomanip>
 
 using namespace std;
 
@@ -23,6 +24,11 @@ struct infotypeProduk {
     string kategori;
 };
 
+struct DaftarKategori {
+    string nama[100];
+    int jumlah;
+};
+
 typedef struct elmSeller *adrSeller;
 typedef struct elmProduk *adrProduk;
 
@@ -41,6 +47,10 @@ struct ListSeller {
     adrSeller first;
 };
 
+// Manajemen Kategori
+void initKategori(DaftarKategori &katSeller, DaftarKategori &katProduk, ListSeller L);
+void tambahKategoriUnik(DaftarKategori &K, string namaKategori);
+
 // Primitif Seller
 void createListSeller(ListSeller &L);
 adrSeller alokasiSeller(infotypeSeller x);
@@ -50,10 +60,8 @@ adrSeller findSeller(ListSeller L, string idSeller);
 adrSeller findSellerByNama(ListSeller L, string nama);
 void showAllSeller(ListSeller L);
 void showAllIDSeller(ListSeller L);
-void showKategoriSellerUnik(ListSeller L);
 void showSellerByKategori(ListSeller L, string kategori);
 void deleteFirstSeller(ListSeller &L, adrSeller &P);
-void deleteLastSeller(ListSeller &L, adrSeller &P);
 void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil);
 
 // Primitif Produk
@@ -63,13 +71,11 @@ adrProduk findProdukByNama(ListSeller L, string namaProduk, adrSeller &pemilik);
 adrProduk findProdukInSeller(adrSeller S, string idProduk);
 void showProdukBySeller(adrSeller S);
 void showAllProduk(ListSeller L);
-void showKategoriProdukUnik(ListSeller L);
 void showProdukByKategoriSeller(ListSeller L, string kategoriSeller);
 void showProdukByKategoriProduk(ListSeller L, string kategoriProduk);
 void cariProdukByKategoriDanHarga(ListSeller L, string kategori, int minHarga, int maxHarga);
 void updateProduk(adrProduk P, infotypeProduk dataBaru);
 void deleteFirstProduk(adrSeller S, adrProduk &P);
-void deleteLastProduk(adrSeller S, adrProduk &P);
 void deleteAllProduk(adrSeller S);
 void deleteProdukByID(adrSeller S, string idProduk, bool &berhasil);
 

@@ -2,14 +2,47 @@
 
 int inputAngkaNonNegatif(string prompt) {
     int nilai;
-    cout << prompt;
-    cin >> nilai;
-    while (nilai < 0) {
-        cout << "[Error] Nilai tidak boleh negatif! Masukkan ulang." << endl;
+    while (true) {
         cout << prompt;
-        cin >> nilai;
+        if (!(cin >> nilai)) {
+            cout << "[Error] Input harus berupa angka bulat (integer)!" << endl;
+            cin.clear();
+            cin.ignore(10000, '\n');
+        } else if (cin.peek() != '\n' && cin.peek() != EOF) {
+            cout << "[Error] Input harus berupa angka bulat (integer), bukan desimal atau huruf!" << endl;
+            cin.clear();
+            cin.ignore(10000, '\n');
+        } else if (nilai < 0) {
+            cout << "[Error] Nilai tidak boleh negatif! Masukkan ulang." << endl;
+        } else {
+            return nilai;
+        }
     }
-    return nilai;
+}
+
+string pilihKategori(DaftarKategori &K, string judul) {
+    while (true) {
+        cout << "\n--- " << judul << " ---" << endl;
+        for (int i = 0; i < K.jumlah; i++) {
+            cout << (i + 1) << ". " << K.nama[i] << endl;
+        }
+        cout << "0. Tambah Kategori Baru" << endl;
+        cout << "--------------------------------------------" << endl;
+
+        int pilih = inputAngkaNonNegatif("Pilih Kategori (0-" + to_string(K.jumlah) + "): ");
+        if (pilih == 0) {
+            string katBaru;
+            cout << "Masukkan Nama Kategori Baru: ";
+            cin >> katBaru;
+            tambahKategoriUnik(K, katBaru);
+            cout << "[Sukses] Kategori '" << katBaru << "' berhasil ditambahkan." << endl;
+            return katBaru;
+        } else if (pilih >= 1 && pilih <= K.jumlah) {
+            return K.nama[pilih - 1];
+        } else {
+            cout << "[Error] Pilihan tidak valid! Masukkan angka 0-" << K.jumlah << "." << endl;
+        }
+    }
 }
 
 void tampilkanMenu(int &pilihan) {
@@ -29,14 +62,12 @@ void tampilkanMenu(int &pilihan) {
     cout << "11. Cari Produk berdasarkan Range Harga" << endl;
     cout << "0. Keluar" << endl;
     cout << "==========================================" << endl;
-    cout << "Pilih menu (0-11): ";
-    cin >> pilihan;
+    pilihan = inputAngkaNonNegatif("Pilih menu (0-11): ");
 }
 
-void inputDataSeller(ListSeller &L) {
+void inputDataSeller(ListSeller &L, DaftarKategori &katSeller) {
     infotypeSeller data;
     cout << "\n--- Tambah Seller Baru ---" << endl;
-    // 1. Tampilkan seluruh ID Seller yang sudah ada
     showAllIDSeller(L);
     cout << "Format ID Seller diawali 'SLR..' (contoh: SLR22)" << endl;
     cout << "ID Seller       : ";
@@ -49,9 +80,7 @@ void inputDataSeller(ListSeller &L) {
         cin >> data.namaSeller;
         cout << "Nama Toko       : ";
         cin >> data.namaToko;
-        showKategoriSellerUnik(L);
-        cout << "Kategori Seller : ";
-        cin >> data.kategori;
+        data.kategori = pilihKategori(katSeller, "Daftar Kategori Seller yang Tersedia");
         cout << "No. Telepon     : ";
         cin >> data.noTelp;
         cout << "Alamat          : ";
@@ -66,9 +95,9 @@ void inputDataSeller(ListSeller &L) {
     }
 }
 
-void inputDataProduk(ListSeller &L) {
+void inputDataProduk(ListSeller &L, DaftarKategori &katProduk) {
     string idSeller;
-    showAllSeller(L);
+    showAllIDSeller(L);
     cout << "\n--- Tambah Produk ke Seller ---" << endl;
     cout << "Format ID Seller diawali 'SLR..' (contoh: SLR01)" << endl;
     cout << "Masukkan ID Seller tujuan: ";
@@ -78,7 +107,6 @@ void inputDataProduk(ListSeller &L) {
     if (S == nullptr) {
         cout << "Gagal. Seller dengan ID " << idSeller << " tidak ditemukan!" << endl;
     } else {
-        // 2. Setelah masukin ID Seller, tampilkan semua produk yang ada di seller tersebut
         cout << "\n--- Produk yang Sudah Ada di Seller Ini ---" << endl;
         showProdukBySeller(S);
 
@@ -95,9 +123,7 @@ void inputDataProduk(ListSeller &L) {
             cin >> data.namaProduk;
             data.harga = inputAngkaNonNegatif("Harga (Rp)  : ");
             data.stok  = inputAngkaNonNegatif("Stok        : ");
-            showKategoriProdukUnik(L);
-            cout << "Kategori    : ";
-            cin >> data.kategori;
+            data.kategori = pilihKategori(katProduk, "Daftar Kategori Produk yang Tersedia");
 
             adrProduk P = alokasiProduk(data);
             insertFirstProduk(S, P);
@@ -109,54 +135,38 @@ void inputDataProduk(ListSeller &L) {
     }
 }
 
-void menuTampilkanSeller(ListSeller L) {
-    int sub;
+void menuTampilkanSeller(ListSeller L, DaftarKategori &katSeller) {
     cout << "\n--- Tampilkan Seller ---" << endl;
     cout << "1. Tampilkan Semua Seller" << endl;
     cout << "2. Tampilkan Berdasarkan Kategori" << endl;
-    cout << "Pilih (1-2): ";
-    cin >> sub;
+    int sub = inputAngkaNonNegatif("Pilih (1-2): ");
 
     if (sub == 1) {
         showAllSeller(L);
     } else if (sub == 2) {
-        // 3. Sebelum masukin kategori seller, tampilkan dulu seluruh kategori seller yang ada
-        showKategoriSellerUnik(L);
-        string kat;
-        cout << "Masukkan Kategori Seller: ";
-        cin >> kat;
+        string kat = pilihKategori(katSeller, "Pilih Kategori Seller");
         showSellerByKategori(L, kat);
     } else {
         cout << "Pilihan tidak valid." << endl;
     }
 }
 
-void menuTampilkanProduk(ListSeller L) {
-    int sub;
+void menuTampilkanProduk(ListSeller L, DaftarKategori &katSeller, DaftarKategori &katProduk) {
     cout << "\n--- Tampilkan Produk ---" << endl;
     cout << "1. Tampilkan Semua Produk" << endl;
     cout << "2. Tampilkan Semua Produk Berdasarkan Kategori Seller" << endl;
     cout << "3. Tampilkan Semua Produk Berdasarkan Kategori Produk" << endl;
     cout << "4. Tampilkan Produk Berdasarkan ID Seller" << endl;
-    cout << "Pilih (1-4): ";
-    cin >> sub;
+    int sub = inputAngkaNonNegatif("Pilih (1-4): ");
 
     if (sub == 1) {
         showAllProduk(L);
     } else if (sub == 2) {
-        // 4. Sebelum masukin kategori seller, tampilkan dulu seluruh kategori seller yang ada
-        showKategoriSellerUnik(L);
-        string katSeller;
-        cout << "Masukkan Kategori Seller: ";
-        cin >> katSeller;
-        showProdukByKategoriSeller(L, katSeller);
+        string katSellerDipilih = pilihKategori(katSeller, "Pilih Kategori Seller");
+        showProdukByKategoriSeller(L, katSellerDipilih);
     } else if (sub == 3) {
-        // 5. Sebelum masukin kategori produk, tampilkan dulu seluruh kategori produk yang ada
-        showKategoriProdukUnik(L);
-        string katProduk;
-        cout << "Masukkan Kategori Produk: ";
-        cin >> katProduk;
-        showProdukByKategoriProduk(L, katProduk);
+        string katProdukDipilih = pilihKategori(katProduk, "Pilih Kategori Produk");
+        showProdukByKategoriProduk(L, katProdukDipilih);
     } else if (sub == 4) {
         showAllSeller(L);
         string idSeller;
@@ -175,13 +185,10 @@ void menuTampilkanProduk(ListSeller L) {
 }
 
 void menuCariSeller(ListSeller L) {
-    // 6. Dua sub-menu cari seller: berdasarkan ID dan Nama
-    int sub;
     cout << "\n--- Cari Seller ---" << endl;
     cout << "1. Cari Berdasarkan ID Seller" << endl;
     cout << "2. Cari Berdasarkan Nama Seller / Nama Toko" << endl;
-    cout << "Pilih (1-2): ";
-    cin >> sub;
+    int sub = inputAngkaNonNegatif("Pilih (1-2): ");
 
     adrSeller S = nullptr;
     if (sub == 1) {
@@ -214,13 +221,10 @@ void menuCariSeller(ListSeller L) {
 }
 
 void menuCariProduk(ListSeller L) {
-    // 6. Dua sub-menu cari produk: berdasarkan ID dan Nama
-    int sub;
     cout << "\n--- Cari Produk ---" << endl;
     cout << "1. Cari Berdasarkan ID Produk" << endl;
     cout << "2. Cari Berdasarkan Nama Produk" << endl;
-    cout << "Pilih (1-2): ";
-    cin >> sub;
+    int sub = inputAngkaNonNegatif("Pilih (1-2): ");
 
     adrProduk P = nullptr;
     adrSeller pemilik = nullptr;
@@ -254,7 +258,7 @@ void menuCariProduk(ListSeller L) {
     }
 }
 
-void menuUbahProduk(ListSeller &L) {
+void menuUbahProduk(ListSeller &L, DaftarKategori &katProduk) {
     cout << "\n--- Daftar Seluruh Produk yang Tersedia ---" << endl;
     showAllProduk(L);
 
@@ -273,11 +277,9 @@ void menuUbahProduk(ListSeller &L) {
         dataBaru.idProduk = P->info.idProduk;
         cout << "Nama Produk Baru : ";
         cin >> dataBaru.namaProduk;
-        dataBaru.harga = inputAngkaNonNegatif("Harga Baru       : ");
+        dataBaru.harga = inputAngkaNonNegatif("Harga Baru (Rp)  : ");
         dataBaru.stok  = inputAngkaNonNegatif("Stok Baru        : ");
-        showKategoriProdukUnik(L);
-        cout << "Kategori Baru    : ";
-        cin >> dataBaru.kategori;
+        dataBaru.kategori = pilihKategori(katProduk, "Pilih Kategori Produk Baru");
 
         updateProduk(P, dataBaru);
         cout << "Sukses. Data produk berhasil diperbarui." << endl;
@@ -289,7 +291,6 @@ void menuUbahProduk(ListSeller &L) {
 
 void menuHapusProduk(ListSeller &L) {
     cout << "\n--- Hapus Produk ---" << endl;
-    // 7. Sebelum masukin ID Seller, tampilkan seluruh ID Seller
     showAllIDSeller(L);
 
     string idSeller;
@@ -303,55 +304,22 @@ void menuHapusProduk(ListSeller &L) {
     } else if (S->firstProduk == nullptr) {
         cout << "Seller ini tidak memiliki produk untuk dihapus." << endl;
     } else {
-        // 8. Setelah input ID Seller, tampilkan produk yang ada di seller tersebut sebelum dihapus
         cout << "\n--- Daftar Produk pada Seller Ini Sebelum Dihapus ---" << endl;
         showProdukBySeller(S);
 
-        int opsi;
-        cout << "\nMetode Hapus Produk:" << endl;
-        cout << "1. Hapus Produk Pertama" << endl;
-        cout << "2. Hapus Produk Terakhir" << endl;
-        cout << "3. Hapus Berdasarkan ID Produk" << endl;
-        cout << "Pilih (1-3): ";
-        cin >> opsi;
+        string idProduk;
+        bool berhasil = false;
+        cout << "\nFormat ID Produk diawali 'PRD..' (contoh: PRD01)" << endl;
+        cout << "Masukkan ID Produk yang ingin dihapus: ";
+        cin >> idProduk;
 
-        if (opsi == 1) {
-            adrProduk hapus = nullptr;
-            deleteFirstProduk(S, hapus);
-            if (hapus != nullptr) {
-                cout << "Sukses. Produk " << hapus->info.namaProduk << " berhasil dihapus." << endl;
-                delete hapus;
-
-                cout << "\n--- Sisa Data Produk Terbaru ---" << endl;
-                showProdukBySeller(S);
-            }
-        } else if (opsi == 2) {
-            adrProduk hapus = nullptr;
-            deleteLastProduk(S, hapus);
-            if (hapus != nullptr) {
-                cout << "Sukses. Produk " << hapus->info.namaProduk << " berhasil dihapus." << endl;
-                delete hapus;
-
-                cout << "\n--- Sisa Data Produk Terbaru ---" << endl;
-                showProdukBySeller(S);
-            }
-        } else if (opsi == 3) {
-            string idProduk;
-            bool berhasil = false;
-            cout << "Format ID Produk diawali 'PRD..' (contoh: PRD01)" << endl;
-            cout << "Masukkan ID Produk: ";
-            cin >> idProduk;
-            deleteProdukByID(S, idProduk, berhasil);
-            if (berhasil) {
-                cout << "Sukses. Produk berhasil dihapus." << endl;
-
-                cout << "\n--- Sisa Data Produk Terbaru ---" << endl;
-                showProdukBySeller(S);
-            } else {
-                cout << "Gagal. ID Produk tidak ditemukan pada seller ini." << endl;
-            }
+        deleteProdukByID(S, idProduk, berhasil);
+        if (berhasil) {
+            cout << "Sukses. Produk berhasil dihapus." << endl;
+            cout << "\n--- Sisa Data Produk Terbaru ---" << endl;
+            showProdukBySeller(S);
         } else {
-            cout << "Pilihan tidak valid." << endl;
+            cout << "Gagal. ID Produk tidak ditemukan pada seller ini." << endl;
         }
     }
 }
@@ -360,82 +328,44 @@ void menuHapusSeller(ListSeller &L) {
     if (L.first == nullptr) {
         cout << "\nList seller masih kosong." << endl;
     } else {
-        // 9. Sebelum masuk ke pilihan hapus seller, tampilkan dulu daftar seller yang ada
         cout << "\n--- Daftar Seller yang Tersedia ---" << endl;
         showAllSeller(L);
 
-        int opsi;
+        string idSeller;
+        bool berhasil = false;
         cout << "\n--- Hapus Seller ---" << endl;
-        cout << "1. Hapus Seller Pertama" << endl;
-        cout << "2. Hapus Seller Terakhir" << endl;
-        cout << "3. Hapus Berdasarkan ID Seller" << endl;
-        cout << "Pilih (1-3): ";
-        cin >> opsi;
+        cout << "Format ID Seller diawali 'SLR..' (contoh: SLR01)" << endl;
+        cout << "Masukkan ID Seller yang ingin dihapus: ";
+        cin >> idSeller;
 
-        if (opsi == 1) {
-            adrSeller hapus = nullptr;
-            deleteFirstSeller(L, hapus);
-            if (hapus != nullptr) {
-                cout << "Sukses. Seller " << hapus->info.namaToko << " beserta produknya dihapus." << endl;
-                delete hapus;
-
-                cout << "\n--- Sisa Data Seller Terbaru ---" << endl;
-                showAllSeller(L);
-            }
-        } else if (opsi == 2) {
-            adrSeller hapus = nullptr;
-            deleteLastSeller(L, hapus);
-            if (hapus != nullptr) {
-                cout << "Sukses. Seller " << hapus->info.namaToko << " beserta produknya dihapus." << endl;
-                delete hapus;
-
-                cout << "\n--- Sisa Data Seller Terbaru ---" << endl;
-                showAllSeller(L);
-            }
-        } else if (opsi == 3) {
-            string idSeller;
-            bool berhasil = false;
-            cout << "Format ID Seller diawali 'SLR..' (contoh: SLR01)" << endl;
-            cout << "Masukkan ID Seller: ";
-            cin >> idSeller;
-            deleteSellerByID(L, idSeller, berhasil);
-            if (berhasil) {
-                cout << "Sukses. Seller beserta seluruh produknya berhasil dihapus." << endl;
-
-                cout << "\n--- Sisa Data Seller Terbaru ---" << endl;
-                showAllSeller(L);
-            } else {
-                cout << "Gagal.ID Seller tidak ditemukan." << endl;
-            }
+        deleteSellerByID(L, idSeller, berhasil);
+        if (berhasil) {
+            cout << "Sukses. Seller beserta seluruh produknya berhasil dihapus." << endl;
+            cout << "\n--- Sisa Data Seller Terbaru ---" << endl;
+            showAllSeller(L);
         } else {
-            cout << "Pilihan tidak valid." << endl;
+            cout << "Gagal. ID Seller tidak ditemukan." << endl;
         }
     }
 }
 
-void menuCariProdukRangeHarga(ListSeller L) {
-    // 11. Sebelum input kategori produk, tampilkan semua daftar produk & kategori
+void menuCariProdukRangeHarga(ListSeller L, DaftarKategori &katProduk) {
     cout << "\n--- Daftar Seluruh Produk yang Tersedia ---" << endl;
     showAllProduk(L);
-    showKategoriProdukUnik(L);
 
-    string kategori;
-    int pilihRange, minHarga = 0, maxHarga = 0;
+    string kategori = pilihKategori(katProduk, "Pilih Kategori Produk");
 
     cout << "\n--- Cari Produk Berdasarkan Range Harga ---" << endl;
-    cout << "Masukkan Kategori Produk: ";
-    cin >> kategori;
-
-    cout << "Masukkan Range Harga:" << endl;
+    cout << "Pilih Range Harga:" << endl;
     cout << "1. 50.000 - 200.000" << endl;
     cout << "2. 200.000 - 500.000" << endl;
     cout << "3. 500.000 - 1.000.000" << endl;
     cout << "4. 1.000.000 - 5.000.000" << endl;
     cout << "5. 5.000.000 - 10.000.000" << endl;
     cout << "6. Lainnya (input sendiri)" << endl;
-    cout << "Pilih (1-6): ";
-    cin >> pilihRange;
+    int pilihRange = inputAngkaNonNegatif("Pilih (1-6): ");
 
+    int minHarga = 0, maxHarga = 0;
     if (pilihRange == 1) {
         minHarga = 50000;
         maxHarga = 200000;
@@ -455,6 +385,7 @@ void menuCariProdukRangeHarga(ListSeller L) {
         minHarga = inputAngkaNonNegatif("Masukkan Harga Minimum  : ");
         maxHarga = inputAngkaNonNegatif("Masukkan Harga Maksimum : ");
         if (minHarga > maxHarga) {
+            cout << "[Info] Range Harga minimum harus lebih kecil dari maximum. Range Harga di switch." << endl;
             int temp = minHarga;
             minHarga = maxHarga;
             maxHarga = temp;
@@ -469,34 +400,36 @@ void menuCariProdukRangeHarga(ListSeller L) {
 
 int main() {
     ListSeller L;
+    DaftarKategori katSeller, katProduk;
+
     createListSeller(L);
     initDummyData(L);
+    initKategori(katSeller, katProduk, L);
+
     int pilihan = -1;
-    int pilihanSort;
     string idTarget;
 
     while (pilihan != 0) {
         tampilkanMenu(pilihan);
         if (pilihan == 1) {
-            inputDataSeller(L);
+            inputDataSeller(L, katSeller);
         } else if (pilihan == 2) {
-            inputDataProduk(L);
+            inputDataProduk(L, katProduk);
         } else if (pilihan == 3) {
-            menuTampilkanSeller(L);
+            menuTampilkanSeller(L, katSeller);
         } else if (pilihan == 4) {
-            menuTampilkanProduk(L);
+            menuTampilkanProduk(L, katSeller, katProduk);
         } else if (pilihan == 5) {
             menuCariSeller(L);
         } else if (pilihan == 6) {
             menuCariProduk(L);
         } else if (pilihan == 7) {
-            menuUbahProduk(L);
+            menuUbahProduk(L, katProduk);
         } else if (pilihan == 8) {
             menuHapusProduk(L);
         } else if (pilihan == 9) {
             menuHapusSeller(L);
         } else if (pilihan == 10) {
-            // 10. Saat masuk menu sorting, tampilkan semua daftar seller yang ada
             cout << "\n--- Daftar Seller yang Tersedia ---" << endl;
             showAllSeller(L);
 
@@ -505,21 +438,24 @@ int main() {
             cout << "2. Harga Termahal" << endl;
             cout << "3. Stok Terbanyak" << endl;
             cout << "4. Stok Tersedikit" << endl;
-            cout << "Pilih tipe sorting (1-4): ";
-            cin >> pilihanSort;
+            int pilihanSort = inputAngkaNonNegatif("Pilih tipe sorting (1-4): ");
 
-            cout << "Format ID Seller diawali 'SLR..' (contoh: SLR01)" << endl;
-            cout << "Masukkan ID Seller: ";
-            cin >> idTarget;
-            adrSeller S = findSeller(L, idTarget);
-            if (S != nullptr) {
-                sortProdukBySeller(S, pilihanSort);
-                showProdukBySeller(S);
+            if (pilihanSort < 1 || pilihanSort > 4) {
+                cout << "Pilihan sorting tidak valid!" << endl;
             } else {
-                cout << "Seller tidak ditemukan!" << endl;
+                cout << "Format ID Seller diawali 'SLR..' (contoh: SLR01)" << endl;
+                cout << "Masukkan ID Seller: ";
+                cin >> idTarget;
+                adrSeller S = findSeller(L, idTarget);
+                if (S != nullptr) {
+                    sortProdukBySeller(S, pilihanSort);
+                    showProdukBySeller(S);
+                } else {
+                    cout << "Seller tidak ditemukan!" << endl;
+                }
             }
         } else if (pilihan == 11) {
-            menuCariProdukRangeHarga(L);
+            menuCariProdukRangeHarga(L, katProduk);
         } else if (pilihan == 0) {
             cout << "Program selesai. Terima kasih!" << endl;
         } else {
