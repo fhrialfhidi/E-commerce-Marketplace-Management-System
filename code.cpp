@@ -5,6 +5,17 @@ void printGarisSeller() {
     cout << "+---------+--------------------+----------------------+-----------------+----------------+------------------+" << endl;
 }
 
+void printHeaderSeller() {
+    printGarisSeller();
+    cout << "| " << left << setw(7)  << "ID"
+         << " | " << left << setw(18) << "Nama Seller"
+         << " | " << left << setw(20) << "Nama Toko"
+         << " | " << left << setw(15) << "Kategori"
+         << " | " << left << setw(14) << "No. Telepon"
+         << " | " << left << setw(16) << "Alamat" << " |" << endl;
+    printGarisSeller();
+}
+
 void printGarisProduk() {
     cout << "+---------+------------------------------+-----------------+----------------+--------+----------------------+" << endl;
 }
