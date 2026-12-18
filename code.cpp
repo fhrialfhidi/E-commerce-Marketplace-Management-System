@@ -167,9 +167,7 @@ void showAllSeller(ListSeller L) {
     }
 }
 
-void showSellerByKategori(ListSeller L, string kategori) {
-    adrSeller P = L.first;
-    bool ditemukan = false;
+
 
     printHeaderSeller();
     while (P != nullptr) {
