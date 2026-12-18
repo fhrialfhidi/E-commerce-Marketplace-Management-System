@@ -532,53 +532,7 @@ void sortAllProduk(ListSeller L, int tipeSort) {
     }
 }
 
-void initDummyData(ListSeller &L) {
-    infotypeSeller dataSeller;
-    infotypeProduk dataProduk;
-    adrSeller S;
 
-    dataSeller = {"SLR01", "Budi_Santoso", "Budi_Elektronik", "081211110001", "Bandung", "Elektronik"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR02", "Siti_Aminah", "Aminah_Fashion", "081211110002", "Jakarta", "Fashion"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR03", "Andi_Wijaya", "Wijaya_Sport", "081211110003", "Surabaya", "Olahraga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR04", "Dedi_Kurniawan", "Dedi_Gadget", "081211110004", "Medan", "Elektronik"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR05", "Maya_Sari", "Maya_Kosmetik", "081211110005", "Semarang", "Kecantikan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR06", "Rizky_Pratama", "Pratama_Komputer", "081211110006", "Makassar", "Elektronik"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR07", "Nurul_Hidayah", "Nurul_Hijab", "081211110007", "Malang", "Fashion"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR08", "Agus_Setiawan", "Setiawan_Otomotif", "081211110008", "Denpasar", "Otomotif"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR09", "Dewi_Lestari", "Lestari_Home", "081211110009", "Palembang", "RumahTangga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR10", "Eko_Saputra", "Eko_Outdoor", "081211110010", "Solo", "Olahraga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR11", "Wulan_Dari", "Wulan_Skincare", "081211110011", "Padang", "Kecantikan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR12", "Ilham_Maulana", "Maulana_Sepatu", "081211110012", "Pekanbaru", "Fashion"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR13", "Ratna_Sari", "Ratna_Dapur", "081211110013", "Lampung", "RumahTangga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR14", "Fitriani", "Fitri_Bakery", "081211110014", "Bekasi", "Makanan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR15", "Doni_Prabowo", "Doni_Gym", "081211110015", "Bogor", "Olahraga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR16", "Bella_Shofie", "Bella_Beauty", "081211110016", "Depok", "Kecantikan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR17", "Hendra_Motor", "Hendra_Garage", "081211110017", "Tangerang", "Otomotif"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR18", "Rudi_Sparepart", "Rudi_Otoparts", "081211110018", "Cirebon", "Otomotif"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR19", "Intan_Permata", "Intan_Living", "081211110019", "Yogyakarta", "RumahTangga"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR20", "Chef_Juna", "Juna_Snack", "081211110020", "Bandung", "Makanan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
-    dataSeller = {"SLR21", "Sari_Kuliner", "Sari_Catering", "081211110021", "Surabaya", "Makanan"};
-    insertLastSeller(L, alokasiSeller(dataSeller));
 
     S = findSeller(L, "SLR01");
     if (S != nullptr) {
