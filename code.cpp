@@ -237,6 +237,12 @@ void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil) {
     }
 }
 
+void insertFirstProduk(adrSeller S, adrProduk P) {
+    if (S != nullptr) {
+        P->next = S->firstProduk;
+        S->firstProduk = P;
+    }
+}
 
 adrProduk findProduk(ListSeller L, string idProduk, adrSeller &pemilik) {
     adrSeller S = L.first;
