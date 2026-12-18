@@ -76,8 +76,34 @@ void deleteFirstProduk(adrSeller S, adrProduk &P);
 void deleteAllProduk(adrSeller S);
 void deleteProdukByID(adrSeller S, string idProduk, bool &berhasil);
 
+// Dummy Data
 void initDummyData(ListSeller &L);
-void sortProdukBySeller(adrSeller S, int tipeSort);
-void sortAllProduk(ListSeller L, int tipeSort);
+
+// ==================== STRUKTUR & PRIMITIF BST ====================
+typedef struct NodeBST *adrBST;
+typedef adrBST BinTree;
+
+struct NodeBST {
+    adrProduk produk;   // menunjuk langsung ke node produk di MLL
+    adrSeller pemilik;  // menunjuk langsung ke seller pemilik produk
+    adrBST left;
+    adrBST right;
+};
+
+void createBST(BinTree &root);
+adrBST createNodeBST(adrProduk P, adrSeller S);
+void insertBST(BinTree &root, adrProduk P, adrSeller S);
+adrBST findMinBST(BinTree root);
+BinTree deleteBST(BinTree root, int harga, string idProduk);
+void deleteProdukSellerFromBST(BinTree &root, adrSeller S);
+void buildBSTFromMLL(BinTree &root, ListSeller L);
+
+void printRowProdukBST(adrBST node);
+void tampilPreOrder(BinTree root);
+void tampilInOrder(BinTree root);
+void tampilPostOrder(BinTree root);
+void showBSTPreOrder(BinTree root);
+void showBSTPostOrder(BinTree root);
+void showBSTInOrder(BinTree root);
 
 #endif // MLL_H_INCLUDED

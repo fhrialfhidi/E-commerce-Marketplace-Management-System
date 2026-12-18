@@ -31,6 +31,7 @@ void printHeaderProduk() {
     printGarisProduk();
 }
 
+// ==================== MANAJEMEN KATEGORI ====================
 void tambahKategoriUnik(DaftarKategori &K, string namaKategori) {
     for (int i = 0; i < K.jumlah; i++) {
         if (K.nama[i] == namaKategori) {
@@ -59,6 +60,7 @@ void initKategori(DaftarKategori &katSeller, DaftarKategori &katProduk, ListSell
     }
 }
 
+// ==================== PRIMITIF SELLER (MLL) ====================
 void createListSeller(ListSeller &L) {
     L.first = nullptr;
 }
@@ -237,6 +239,7 @@ void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil) {
     }
 }
 
+// ==================== PRIMITIF PRODUK (MLL) ====================
 void insertFirstProduk(adrSeller S, adrProduk P) {
     if (S != nullptr) {
         P->next = S->firstProduk;
@@ -486,52 +489,7 @@ void deleteProdukByID(adrSeller S, string idProduk, bool &berhasil) {
     }
 }
 
-void sortProdukBySeller(adrSeller S, int tipeSort) {
-    if (S == nullptr || S->firstProduk == nullptr || S->firstProduk->next == nullptr) {
-        return;
-    }
-
-    bool swapped;
-    adrProduk ptr1;
-    adrProduk lptr = nullptr;
-
-    do {
-        swapped = false;
-        ptr1 = S->firstProduk;
-
-        while (ptr1->next != lptr) {
-            bool perluTukar = false;
-
-            if (tipeSort == 1) {
-                if (ptr1->info.harga > ptr1->next->info.harga) perluTukar = true;
-            } else if (tipeSort == 2) {
-                if (ptr1->info.harga < ptr1->next->info.harga) perluTukar = true;
-            } else if (tipeSort == 3) {
-                if (ptr1->info.stok < ptr1->next->info.stok) perluTukar = true;
-            } else if (tipeSort == 4) {
-                if (ptr1->info.stok > ptr1->next->info.stok) perluTukar = true;
-            }
-
-            if (perluTukar) {
-                infotypeProduk temp = ptr1->info;
-                ptr1->info = ptr1->next->info;
-                ptr1->next->info = temp;
-                swapped = true;
-            }
-            ptr1 = ptr1->next;
-        }
-        lptr = ptr1;
-    } while (swapped);
-}
-
-void sortAllProduk(ListSeller L, int tipeSort) {
-    adrSeller S = L.first;
-    while (S != nullptr) {
-        sortProdukBySeller(S, tipeSort);
-        S = S->next;
-    }
-}
-
+// ==================== DUMMY DATA ====================
 void initDummyData(ListSeller &L) {
     infotypeSeller dataSeller;
     infotypeProduk dataProduk;
@@ -725,4 +683,175 @@ void initDummyData(ListSeller &L) {
         dataProduk = {"PRD41", "Sambal_Roast_Beef_Botol", 55000, 30, "Makanan"};
         insertFirstProduk(S, alokasiProduk(dataProduk));
     }
+}
+
+// ==================== IMPLEMENTASI BST ====================
+void createBST(BinTree &root) {
+    root = nullptr;
+}
+
+adrBST createNodeBST(adrProduk P, adrSeller S) {
+    adrBST node = new NodeBST;
+    node->produk = P;
+    node->pemilik = S;
+    node->left = nullptr;
+    node->right = nullptr;
+    return node;
+}
+
+// Key utama: harga, tie-breaker: idProduk agar harga yang sama tetap masuk ke BST
+bool lebihKecil(int hargaA, string idA, int hargaB, string idB) {
+    if (hargaA != hargaB) {
+        return hargaA < hargaB;
+    }
+    return idA < idB;
+}
+
+void insertBST(BinTree &root, adrProduk P, adrSeller S) {
+    if (P == nullptr || S == nullptr) return;
+
+    if (root == nullptr) {
+        root = createNodeBST(P, S);
+    } else if (lebihKecil(P->info.harga, P->info.idProduk,
+                          root->produk->info.harga, root->produk->info.idProduk)) {
+        insertBST(root->left, P, S);
+    } else if (lebihKecil(root->produk->info.harga, root->produk->info.idProduk,
+                          P->info.harga, P->info.idProduk)) {
+        insertBST(root->right, P, S);
+    } else {
+        cout << "duplicate" << endl;
+    }
+}
+
+adrBST findMinBST(BinTree root) {
+    adrBST curr = root;
+    while (curr != nullptr && curr->left != nullptr) {
+        curr = curr->left;
+    }
+    return curr;
+}
+
+BinTree deleteBST(BinTree root, int harga, string idProduk) {
+    if (root != nullptr) {
+        // FIND Phase
+        if (lebihKecil(harga, idProduk, root->produk->info.harga, root->produk->info.idProduk)) {
+            root->left = deleteBST(root->left, harga, idProduk);
+        } else if (lebihKecil(root->produk->info.harga, root->produk->info.idProduk, harga, idProduk)) {
+            root->right = deleteBST(root->right, harga, idProduk);
+        } else {
+            // REPLACE Phase
+            if (root->left == nullptr && root->right == nullptr) {
+                // Case 1: leaf
+                delete root;
+                root = nullptr;
+            } else if (root->right == nullptr) {
+                // Case 2: punya left subtree saja
+                adrBST temp = root;
+                root = root->left;
+                delete temp;
+            } else if (root->left == nullptr) {
+                // Case 3: punya right subtree saja
+                adrBST temp = root;
+                root = root->right;
+                delete temp;
+            } else {
+                // Case 4: punya left dan right subtree (inorder successor)
+                adrBST temp = findMinBST(root->right);
+                root->produk = temp->produk;
+                root->pemilik = temp->pemilik;
+                root->right = deleteBST(root->right,
+                                        temp->produk->info.harga,
+                                        temp->produk->info.idProduk);
+            }
+        }
+    }
+    return root;
+}
+
+void deleteProdukSellerFromBST(BinTree &root, adrSeller S) {
+    if (S == nullptr) return;
+    adrProduk P = S->firstProduk;
+    while (P != nullptr) {
+        root = deleteBST(root, P->info.harga, P->info.idProduk);
+        P = P->next;
+    }
+}
+
+void buildBSTFromMLL(BinTree &root, ListSeller L) {
+    adrSeller S = L.first;
+    while (S != nullptr) {
+        adrProduk P = S->firstProduk;
+        while (P != nullptr) {
+            insertBST(root, P, S);
+            P = P->next;
+        }
+        S = S->next;
+    }
+}
+
+void printRowProdukBST(adrBST node) {
+    string hargaStr = "Rp" + to_string(node->produk->info.harga);
+    cout << "| " << left << setw(7)  << node->produk->info.idProduk
+         << " | " << left << setw(28) << node->produk->info.namaProduk
+         << " | " << left << setw(15) << node->produk->info.kategori
+         << " | " << left << setw(14) << hargaStr
+         << " | " << left << setw(6)  << node->produk->info.stok
+         << " | " << left << setw(20) << node->pemilik->info.namaToko << " |" << endl;
+}
+
+void tampilPreOrder(BinTree root) {
+    if (root != nullptr) {
+        printRowProdukBST(root);
+        tampilPreOrder(root->left);
+        tampilPreOrder(root->right);
+    }
+}
+
+void tampilInOrder(BinTree root) {
+    if (root != nullptr) {
+        tampilInOrder(root->left);
+        printRowProdukBST(root);
+        tampilInOrder(root->right);
+    }
+}
+
+void tampilPostOrder(BinTree root) {
+    if (root != nullptr) {
+        tampilPostOrder(root->left);
+        tampilPostOrder(root->right);
+        printRowProdukBST(root);
+    }
+}
+
+void showBSTPreOrder(BinTree root) {
+    if (root == nullptr) {
+        cout << "[Info] Belum ada produk di dalam BST." << endl;
+        return;
+    }
+    cout << "\n--- Tampilkan Seller (Preorder) ---" << endl;
+    printHeaderProduk();
+    tampilPreOrder(root);
+    printGarisProduk();
+}
+
+void showBSTPostOrder(BinTree root) {
+    if (root == nullptr) {
+        cout << "[Info] Belum ada produk di dalam BST." << endl;
+        return;
+    }
+    cout << "\n--- Tampilkan Seller (Postorder) ---" << endl;
+    printHeaderProduk();
+    tampilPostOrder(root);
+    printGarisProduk();
+}
+
+void showBSTInOrder(BinTree root) {
+    if (root == nullptr) {
+        cout << "[Info] Belum ada produk di dalam BST." << endl;
+        return;
+    }
+    cout << "\n--- Urutkan Harga Termurah ke Termahal (Inorder) ---" << endl;
+    printHeaderProduk();
+    tampilInOrder(root);
+    printGarisProduk();
 }
