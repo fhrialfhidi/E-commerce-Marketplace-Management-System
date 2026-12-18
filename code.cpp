@@ -33,16 +33,20 @@ void printHeaderProduk() {
 
 // ==================== MANAJEMEN KATEGORI ====================
 void tambahKategoriUnik(DaftarKategori &K, string namaKategori) {
+    bool sudahAda = false;
+
     for (int i = 0; i < K.jumlah; i++) {
         if (K.nama[i] == namaKategori) {
-            return;
+            sudahAda = true;
         }
     }
-    if (K.jumlah < 100) {
+
+    if (!sudahAda && K.jumlah < 100) {
         K.nama[K.jumlah] = namaKategori;
         K.jumlah++;
     }
 }
+
 
 void initKategori(DaftarKategori &katSeller, DaftarKategori &katProduk, ListSeller L) {
     katSeller.jumlah = 0;
