@@ -47,11 +47,9 @@ struct ListSeller {
     adrSeller first;
 };
 
-// Manajemen Kategori
 void initKategori(DaftarKategori &katSeller, DaftarKategori &katProduk, ListSeller L);
 void tambahKategoriUnik(DaftarKategori &K, string namaKategori);
 
-// Primitif Seller
 void createListSeller(ListSeller &L);
 adrSeller alokasiSeller(infotypeSeller x);
 adrProduk alokasiProduk(infotypeProduk x);
@@ -64,7 +62,6 @@ void showSellerByKategori(ListSeller L, string kategori);
 void deleteFirstSeller(ListSeller &L, adrSeller &P);
 void deleteSellerByID(ListSeller &L, string idSeller, bool &berhasil);
 
-// Primitif Produk
 void insertFirstProduk(adrSeller S, adrProduk P);
 adrProduk findProduk(ListSeller L, string idProduk, adrSeller &pemilik);
 adrProduk findProdukByNama(ListSeller L, string namaProduk, adrSeller &pemilik);
