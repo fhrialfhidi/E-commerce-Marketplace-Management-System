@@ -1,6 +1,5 @@
 #include "header.h"
 
-// Helper garis & header tabel agar seluruh kolom sejajar
 void printGarisSeller() {
     cout << "+---------+--------------------+----------------------+-----------------+----------------+------------------+" << endl;
 }
@@ -703,7 +702,6 @@ adrBST createNodeBST(adrProduk P, adrSeller S) {
     return node;
 }
 
-// Key utama: harga, tie-breaker: idProduk agar harga yang sama tetap masuk ke BST
 bool lebihKecil(int hargaA, string idA, int hargaB, string idB) {
     if (hargaA != hargaB) {
         return hargaA < hargaB;
@@ -745,21 +743,21 @@ BinTree deleteBST(BinTree root, int harga, string idProduk) {
         } else {
             // REPLACE Phase
             if (root->left == nullptr && root->right == nullptr) {
-                // Case 1: leaf
+                // Case 1 kalo leaf
                 delete root;
                 root = nullptr;
             } else if (root->right == nullptr) {
-                // Case 2: punya left subtree saja
+                // Case 2 kalo punya left subtree saja
                 adrBST temp = root;
                 root = root->left;
                 delete temp;
             } else if (root->left == nullptr) {
-                // Case 3: punya right subtree saja
+                // Case 3 kalo punya right subtree saja
                 adrBST temp = root;
                 root = root->right;
                 delete temp;
             } else {
-                // Case 4: punya left dan right subtree (inorder successor)
+                // Case 4 kalo punya left dan right subtree 
                 adrBST temp = findMinBST(root->right);
                 root->produk = temp->produk;
                 root->pemilik = temp->pemilik;
