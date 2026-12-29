@@ -1,4 +1,5 @@
 #include "header.h"
+using namespace std;
 
 int inputAngkaNonNegatif(string prompt) {
     int nilai;
@@ -222,7 +223,7 @@ void menuCariSeller(ListSeller L) {
     }
 
     if (S == nullptr) {
-        cout << "Seller tidak ditemukan." << endl;
+        cout << "Seller atau Nama Toko tidak ditemukan." << endl;
     } else {
         cout << "\n[Ditemukan]" << endl;
         cout << "ID Seller   : " << S->info.idSeller << endl;
@@ -374,8 +375,8 @@ void menuHapusSeller(ListSeller &L, BinTree &root) {
 }
 
 void menuCariProdukRangeHarga(ListSeller L, DaftarKategori &katProduk) {
-    cout << "\n--- Daftar Seluruh Produk yang Tersedia ---" << endl;
-    showAllProduk(L);
+    //cout << "\n--- Daftar Seluruh Produk yang Tersedia ---" << endl;//
+    //showAllProduk(L);//
 
     string kategori = pilihKategori(katProduk, "Pilih Kategori Produk");
 
